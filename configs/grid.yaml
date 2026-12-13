@@ -1,0 +1,27 @@
+# The Option 2 experiment grid. Every run and evaluation id is derived from this file.
+upstream:
+  repo: https://github.com/lucas-maes/le-wm
+  commit: 8edfeb336732b5f3ce7b8b210d0ba370a09e2cac
+
+sizes: [s1, s2, s3, s4]          # configs/model/lewm_<size>.yaml
+data_fractions: [100, 25]        # percent of training episodes
+train_seeds: [0, 1, 2]
+planners: [cem, cem_rate_matched]  # configs/planner/<name>.yaml
+eval_seeds: [42, 43]
+episodes_per_eval_seed: 150
+
+train:
+  dataset: pusht_expert_train.h5   # same file the evaluator uses
+  reference_epochs: 10             # every run gets the gradient steps of 10 epochs on 100% data
+  subset_seed: 2026                # fixed draw of the 25% episode subset, shared by all sizes and seeds
+  batch_size: 128
+  ckpt_every_n_steps: 500          # Lightning last.ckpt for resume after a disconnect
+  keep_epoch_weights: false        # upstream saves weights_epoch_N.pt every epoch (40 files for a 25% run); off to save Drive
+  delete_resume_ckpt_when_done: true  # last.ckpt (weights + optimizer, ~3x model size) is removed once weights_final.pt exists
+  wandb: false                     # true logs training/val losses to W&B (run `wandb login` first)
+  precision: bf16-mixed            # needs an Ampere+ GPU (L4/A100); use 16-mixed on a T4
+
+# released checkpoint, used as the S4 reference and to freeze the failure rules
+released:
+  run_id: released
+  checkpoint: pusht/lewm

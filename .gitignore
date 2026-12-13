@@ -1,0 +1,8 @@
+third_party/
+__pycache__/
+*.ckpt
+*.pt
+*.h5
+*.npz
+*.mp4
+results/eval/*/videos/

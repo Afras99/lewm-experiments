@@ -1,0 +1,9 @@
+# Rate-matched CEM (Yin et al., arXiv 2611.41001): one action per 5-step block, held for the block.
+# Samples, elites, iterations and cost are the same as the released planner.
+_target_: lewm_harness.planners.RateMatchedCEMSolver
+batch_size: 1
+num_samples: 300
+var_scale: 1.0
+n_steps: 30
+topk: 30
+device: cuda

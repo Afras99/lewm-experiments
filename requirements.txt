@@ -1,0 +1,12 @@
+# Same pins as notebooks/LeWorldModel_PushT_Colab.ipynb (the run that gave 86.7% on the released checkpoint)
+stable-worldmodel[train,env,format]==0.1.1
+stable-pretraining==0.1.7
+transformers==4.57.6
+pyarrow==20.0.0
+hdf5plugin==7.1.0
+huggingface_hub
+zstandard
+pandas
+tabulate
+pyyaml
+pytest
