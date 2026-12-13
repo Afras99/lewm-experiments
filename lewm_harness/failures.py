@@ -109,3 +109,26 @@ def episode_table(states: np.ndarray, goal: np.ndarray, rules: dict = RULES) -> 
         "block_path_move": path_move,
         "failure_type": types,
     })
+
+
+# Hand labels (notebooks/LeWorldModel_PushT_Colab.ipynb, seed 42, from videos) -> state types that agree.
+HAND_TO_STATE = {
+    "A": {"near_miss", "pusher_only"},   # gets close but not close enough (often only the pusher fails)
+    "F": {"pusher_only"},                # block on goal from the start, pusher misses
+    "B": {"wrong_angle", "near_miss"},   # angle over 20 deg
+    "D": {"pushed_away"},
+    "C": {"stall", "far"},
+    "G": {"barely_moves"},
+}
+
+
+def compare_with_hand_labels(episodes: pd.DataFrame, hand: pd.DataFrame) -> pd.DataFrame:
+    """Join an eval's episodes.csv with the hand labels; adds `agrees`.
+
+    Hand labels came from a separate run of the same seed, and about one episode flips between
+    reruns, so a few rows can be success in one and failure in the other.
+    """
+    m = hand.merge(episodes[["episode", "success_evaluator", "failure_type", "final_block_pos",
+                             "final_pusher_pos", "final_block_ang_deg"]], on="episode", how="left")
+    m["agrees"] = [ft in HAND_TO_STATE.get(h, set()) for h, ft in zip(m["hand_label"], m["failure_type"])]
+    return m

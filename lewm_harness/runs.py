@@ -46,15 +46,18 @@ class Run:
     size: str
     fraction: int
     seed: int
+    steps_mult: int = 1   # training-length control: s1_d100_t0_x2 trains for twice the steps
 
     @property
     def id(self) -> str:
-        return f"{self.size}_d{self.fraction:03d}_t{self.seed}"
+        base = f"{self.size}_d{self.fraction:03d}_t{self.seed}"
+        return base + (f"_x{self.steps_mult}" if self.steps_mult != 1 else "")
 
     @classmethod
     def parse(cls, run_id: str) -> "Run":
-        size, frac, seed = run_id.split("_")
-        return cls(size, int(frac[1:]), int(seed[1:]))
+        parts = run_id.split("_")
+        mult = int(parts[3][1:]) if len(parts) == 4 else 1
+        return cls(parts[0], int(parts[1][1:]), int(parts[2][1:]), mult)
 
     @property
     def dir(self) -> Path:

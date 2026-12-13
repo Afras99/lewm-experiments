@@ -22,10 +22,12 @@ Upstream: [lucas-maes/le-wm](https://github.com/lucas-maes/le-wm) pinned at `8ed
 - **Statistics, fixed before any result (no peeking)**: per cell, mean over 3 train seeds with a 95% bootstrap interval resampling train seeds and start states together; comparisons with S4 are paired on start states. Planning **breaks** at the largest size more than 10 points below S4 at the same data fraction and planner, with the interval of the difference excluding zero. Do not add seeds, episodes, or change thresholds after looking at results.
 - **Failure-type thresholds** (`lewm_harness/failures.py: RULES`) are a draft until frozen on the released checkpoint (seeds 42, 43, 44) against the hand labels for seed 42. After freezing, they do not change; record the freeze in EXPERIMENTS.md.
 - **Controls**: S4 reproduction must land near 86.7% before other runs count; rate-matched CEM separates search from model; one S1 run with 2x steps checks undertraining.
+- **S4 runs from the mentor's team** count only if they are evaluated with this harness: put their `weights_final.pt` + `config.json` under `$STABLEWM_HOME/checkpoints/s4_d100_t0/` (etc.) and run `lewm.py eval`, so start states, planners and logging are identical.
+- **First real-data check**: `notebooks/02_verify.ipynb` (counts, released ckpt ≈ 130/127/133 on seeds 42/43/44, rate-matched CEM, hand-label check, disconnect/resume, timing).
 
 ## Names
 
-- Run: `s1_d025_t0` = size S1, 25% data, train seed 0. Timing runs: `<run>__timing`.
+- Run: `s1_d025_t0` = size S1, 25% data, train seed 0. Training-length control: `s1_d100_t0_x2` (twice the steps, `--steps-mult 2`). Timing and test runs: `<run>__timing`, `<run>__<tag>`; they never count as real runs.
 - Eval: `s1_d025_t0__cem_rate_matched__e42`. `released` = the released checkpoint.
 - Episode n of an eval = `env_{n-1}.mp4` in videos (1-based episodes everywhere).
 

@@ -44,3 +44,21 @@ def test_angle_wraps():
     t = episode_table(traj(np.array([[100, 100, 250, 250, 0.5, 0, 0]], float),
                            np.array([[200, 200, 300, 300, 2 * np.pi - 0.05, 0, 0]], float)), G2).iloc[0]
     assert t.success
+
+
+def test_run_ids_round_trip():
+    from lewm_harness.runs import Run, Eval
+    for rid in ["s1_d025_t0", "s4_d100_t2", "s1_d100_t0_x2"]:
+        assert Run.parse(rid).id == rid
+    e = Eval("s1_d100_t0_x2", "cem_rate_matched", 43)
+    assert Eval.parse(e.id) == e
+
+
+def test_hand_label_comparison():
+    import pandas as pd
+    from lewm_harness.failures import compare_with_hand_labels
+    hand = pd.DataFrame({"episode": [1, 2, 3], "hand_label": ["A", "F", "D"], "note": ["", "", ""]})
+    eps = pd.DataFrame({"episode": [1, 2, 3], "success_evaluator": [False] * 3,
+                        "failure_type": ["pusher_only", "pusher_only", "stall"],
+                        "final_block_pos": [1.0] * 3, "final_pusher_pos": [1.0] * 3, "final_block_ang_deg": [1.0] * 3})
+    assert compare_with_hand_labels(eps, hand)["agrees"].tolist() == [True, True, False]

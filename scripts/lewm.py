@@ -9,6 +9,8 @@
   python scripts/lewm.py eval released --planner cem --eval-seed 42
   python scripts/lewm.py eval --missing --sizes s1 s2  # every missing eval for finished S1/S2 runs
   python scripts/lewm.py tables                        # results/tables/cells.{csv,md}
+  python scripts/lewm.py check-rules                   # failure types vs the seed-42 hand labels
+  python scripts/lewm.py train s1_d100_t0 --steps-mult 2   # training-length control (s1_d100_t0_x2)
   python scripts/lewm.py note "S1 timing: 300 steps took 4 min on L4"
 """
 import argparse
@@ -62,10 +64,16 @@ def cmd_train(a):
         run = todo[0]
     else:
         run = Run.parse(a.run)
+    if a.steps_mult != 1:
+        run = Run(run.size, run.fraction, run.seed, a.steps_mult)
     print(f"Training {run.id}", flush=True)
-    run_dir = train(run, overrides=a.override, max_steps_override=a.max_steps)
+    run_dir = train(run, overrides=a.override, max_steps_override=a.max_steps, tag=a.tag)
     done = json.loads((run_dir / "train_done.json").read_text())
-    log("timing" if a.max_steps else "train", done["run_id"], f"step {done['global_step']}/{done['max_steps']}, {done['seconds_this_session']}s this session"
+    extra = (f", {done['sec_per_step']:.3f} s/step, full run ~{done['projected_full_run_hours']} h on {done['gpu']}"
+             if done.get("sec_per_step") else "")
+    log("timing" if a.max_steps else "train", done["run_id"],
+        f"step {done['global_step']}/{done['max_steps']}, {done['seconds_this_session']}s this session{extra}"
+        + (f", resumed from step {done['resumed_from_step']}" if done.get("resumed_from_step") is not None else "")
         + (" (finished)" if done["finished"] else " (stopped, resume later)"), str(run_dir))
 
 
@@ -99,6 +107,23 @@ def cmd_tables(a):
     write_tables()
 
 
+def cmd_check_rules(a):
+    import pandas as pd
+    from lewm_harness.failures import compare_with_hand_labels
+    from lewm_harness.runs import REPO
+    ev = Eval("released", "cem", 42)
+    if not (ev.repo_dir / "episodes.csv").exists():
+        print("Run `lewm.py eval released --planner cem --eval-seed 42` first.")
+        return
+    m = compare_with_hand_labels(pd.read_csv(ev.repo_dir / "episodes.csv"),
+                                 pd.read_csv(REPO / "results" / "hand_labels_seed42.csv"))
+    pd.set_option("display.width", 200)
+    print(m.drop(columns=["note"]).round(1).to_string(index=False))
+    print(f"\nAgreement with hand labels: {int(m['agrees'].sum())}/{len(m)}")
+    print("State-based types of all seed-42 failures:",
+          pd.read_csv(ev.repo_dir / "episodes.csv").query("~success_evaluator")["failure_type"].value_counts().to_dict())
+
+
 def cmd_note(a):
     log("note", a.id or "-", a.text)
 
@@ -113,7 +138,9 @@ def main():
     t.add_argument("run", nargs="?")
     t.add_argument("--next", action="store_true")
     t.add_argument("--sizes", nargs="+", default=["s1", "s2"])
-    t.add_argument("--max-steps", type=int, help="timing runs only, e.g. 300")
+    t.add_argument("--max-steps", type=int, help="timing/test runs only, e.g. 300 (saved as <run>__timing)")
+    t.add_argument("--tag", help="name for a test run folder, e.g. resumetest -> <run>__resumetest")
+    t.add_argument("--steps-mult", type=int, default=1, help="training-length control, 2 -> <run>_x2")
     t.add_argument("--override", nargs="*", default=[], help="extra Hydra overrides for le-wm's train config")
     t.set_defaults(f=cmd_train)
     e = sub.add_parser("eval")
@@ -127,6 +154,7 @@ def main():
     e.add_argument("--device", default="cuda")
     e.set_defaults(f=cmd_eval)
     sub.add_parser("tables").set_defaults(f=cmd_tables)
+    sub.add_parser("check-rules", help="compare state-based failure types with the seed-42 hand labels").set_defaults(f=cmd_check_rules)
     n = sub.add_parser("note")
     n.add_argument("text")
     n.add_argument("--id")

@@ -29,18 +29,21 @@ def fetch_dataset(data_dir: Path) -> Path:
 
 
 def fetch_released_checkpoint() -> Path:
+    """quentinll/lewm-pusht -> $STABLEWM_HOME/checkpoints/pusht/lewm (one 72 MB copy, skipped if present)."""
+    import tempfile
     from huggingface_hub import hf_hub_download
     target = Path(os.environ["STABLEWM_HOME"]) / "checkpoints" / "pusht" / "lewm"
-    source = target.parent / "hf_original"
-    for name in ("weights.pt", "config.json"):
-        hf_hub_download("quentinll/lewm-pusht", name, local_dir=source)
-    cfg = json.loads((source / "config.json").read_text())
-    cfg["_target_"] = "jepa.JEPA"
-    for key, value in {"predictor": "module.ARPredictor", "action_encoder": "module.Embedder",
-                       "projector": "module.MLP", "pred_proj": "module.MLP"}.items():
-        cfg[key]["_target_"] = value
-    target.mkdir(parents=True, exist_ok=True)
-    if not (target / "weights.pt").exists():
-        shutil.copy2(source / "weights.pt", target / "weights.pt")
-    (target / "config.json").write_text(json.dumps(cfg, indent=2))
+    if (target / "weights.pt").exists() and (target / "config.json").exists():
+        return target
+    with tempfile.TemporaryDirectory() as tmp:
+        for name in ("weights.pt", "config.json"):
+            hf_hub_download("quentinll/lewm-pusht", name, local_dir=tmp)
+        cfg = json.loads((Path(tmp) / "config.json").read_text())
+        cfg["_target_"] = "jepa.JEPA"
+        for key, value in {"predictor": "module.ARPredictor", "action_encoder": "module.Embedder",
+                           "projector": "module.MLP", "pred_proj": "module.MLP"}.items():
+            cfg[key]["_target_"] = value
+        target.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(Path(tmp) / "weights.pt", target / "weights.pt")
+        (target / "config.json").write_text(json.dumps(cfg, indent=2))
     return target

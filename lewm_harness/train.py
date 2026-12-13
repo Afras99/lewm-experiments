@@ -42,7 +42,8 @@ def build_cfg(run: Run, overrides: list[str] | None = None):
     return cfg
 
 
-def train(run: Run, overrides: list[str] | None = None, max_steps_override: int | None = None) -> Path:
+def train(run: Run, overrides: list[str] | None = None, max_steps_override: int | None = None,
+          tag: str | None = None) -> Path:
     sys.path.insert(0, str(upstream_dir()))
     import lightning as pl
     import stable_pretraining as spt
@@ -55,8 +56,10 @@ def train(run: Run, overrides: list[str] | None = None, max_steps_override: int 
     from utils import SaveCkptCallback, get_column_normalizer, get_img_preprocessor
 
     g = grid()["train"]
-    # timing runs (--max-steps) get their own folder so they never count as the real run
-    rid = run.id + ("__timing" if max_steps_override else "")
+    # timing / test runs (--max-steps) get their own folder so they never count as the real run
+    if max_steps_override and not tag:
+        tag = "timing"
+    rid = run.id + (f"__{tag}" if tag else "")
     cfg = build_cfg(run, overrides)
     with open_dict(cfg):
         cfg.output_model_name = cfg.subdir = rid
@@ -89,13 +92,21 @@ def train(run: Run, overrides: list[str] | None = None, max_steps_override: int 
     train_dl = torch.utils.data.DataLoader(train_set, **loader_kw, shuffle=True, drop_last=True, generator=rnd_gen)
     val_dl = torch.utils.data.DataLoader(val_set, **loader_kw, shuffle=False, drop_last=False)
 
-    max_steps = g["reference_epochs"] * hdata.steps_per_epoch(n_clips_full, cfg.train_split, cfg.loader.batch_size)
+    full_max_steps = run.steps_mult * g["reference_epochs"] * hdata.steps_per_epoch(
+        n_clips_full, cfg.train_split, cfg.loader.batch_size)
+    max_steps = full_max_steps
     if max_steps_override:
         max_steps = max_steps_override
     max_epochs = -(-max_steps // len(train_dl))
+    precision_note = ""
+    if str(cfg.trainer.precision).startswith("bf16") and torch.cuda.is_available() and not torch.cuda.is_bf16_supported():
+        precision_note = f"{torch.cuda.get_device_name()} has no bf16; switched to 16-mixed"
+        print("WARNING:", precision_note, flush=True)
     with open_dict(cfg):
         cfg.trainer.max_epochs = max_epochs
         cfg.trainer.max_steps = max_steps
+        if precision_note:
+            cfg.trainer.precision = "16-mixed"
 
     # ---- model and module (as upstream)
     world_model = hydra.utils.instantiate(cfg.model)
@@ -113,8 +124,22 @@ def train(run: Run, overrides: list[str] | None = None, max_steps_override: int 
             if trainer.is_global_zero:
                 save_pretrained(pl_module.model, run_name=rid, config=cfg.model, filename="weights_final.pt")
 
+    class StepTimer(Callback):
+        """Seconds per optimizer step, measured after a 20-step warm-up."""
+        def __init__(self):
+            self.t0 = self.s0 = None
+            self.sec_per_step = None
+        def on_train_batch_end(self, trainer, *args):
+            s = trainer.global_step
+            if self.t0 is None and s >= 20:
+                self.t0, self.s0 = time.time(), s
+            elif self.t0 is not None and s > self.s0:
+                self.sec_per_step = (time.time() - self.t0) / (s - self.s0)
+
+    timer = StepTimer()
     ckpt_dir = run_dir / "lightning"
     callbacks = [
+        timer,
         *([SaveCkptCallback(run_name=rid, cfg=cfg.model, epoch_interval=1)] if g.get("keep_epoch_weights") else []),
         ModelCheckpoint(dirpath=ckpt_dir, save_last=True, save_top_k=0,
                         every_n_train_steps=g["ckpt_every_n_steps"], save_on_train_epoch_end=True),
@@ -125,6 +150,9 @@ def train(run: Run, overrides: list[str] | None = None, max_steps_override: int 
         "n_episodes_total": n_episodes, "n_episodes_used": int(len(episodes)),
         "n_clips_full": n_clips_full, "n_clips_used": n_clips,
         "steps_per_epoch": len(train_dl), "max_steps": max_steps, "max_epochs": max_epochs,
+        "full_run_max_steps": full_max_steps, "steps_mult": run.steps_mult,
+        "precision": str(cfg.trainer.precision), "precision_note": precision_note,
+        "gpu": torch.cuda.get_device_name() if torch.cuda.is_available() else "cpu",
         "n_params": sum(p.numel() for p in world_model.parameters()),
     }
     (run_dir / "train_info.json").write_text(json.dumps(info, indent=2))
@@ -140,14 +168,19 @@ def train(run: Run, overrides: list[str] | None = None, max_steps_override: int 
                          num_sanity_val_steps=1, logger=logger, enable_checkpointing=True,
                          default_root_dir=str(run_dir))
     last = ckpt_dir / "last.ckpt"
+    resumed_from = None
     if last.exists():
-        print(f"Resuming from {last}", flush=True)
+        resumed_from = int(torch.load(last, map_location="cpu", weights_only=False)["global_step"])
+        print(f"Resuming from {last} at step {resumed_from}", flush=True)
     pl.seed_everything(cfg.seed, workers=True)
     t0 = time.time()
     trainer.fit(module, train_dataloaders=train_dl, val_dataloaders=val_dl,
                 ckpt_path=str(last) if last.exists() else None)
     done = {**info, "global_step": trainer.global_step, "seconds_this_session": round(time.time() - t0, 1),
-            "finished": trainer.global_step >= max_steps}
+            "resumed_from_step": resumed_from, "finished": trainer.global_step >= max_steps,
+            "sec_per_step": timer.sec_per_step,
+            "projected_full_run_hours": (round(timer.sec_per_step * full_max_steps / 3600, 2)
+                                         if timer.sec_per_step else None)}
     (run_dir / "train_done.json").write_text(json.dumps(done, indent=2))
     if done["finished"] and g.get("delete_resume_ckpt_when_done") and last.exists():
         last.unlink()  # weights_final.pt is all evaluation needs

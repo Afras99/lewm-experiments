@@ -1,0 +1,21 @@
+episode,hand_label,note
+6,A,"Block placed by step ~26 (5 px, 3 deg off); pusher wanders and ends ~13 px from its spot"
+14,A,"Block ~9 px short, angle fine; pusher ~12 px off; roams after step ~27 without closing the gap"
+15,D,Block started on goal; pusher knocked it ~14 px off on the way to its own spot
+34,A,"Marginal: block and pusher each ~7 px off, just over the limit; 11 deg tilt is within tolerance"
+49,A,"Did the hard part (~110 deg rotation from 31 px away); block ends ~7 px off, pusher ~16 px off"
+55,G,Block moves only ~3 px all episode; stays ~13 px from goal while pusher roams
+64,A,Good progress from 48 px; ends ~11 px off with ~18 deg tilt (both slightly off)
+67,F,Block on goal from start and never moves; pusher ends ~13 px from its spot
+70,D,"Big moves but overshoots and over-rotates; ends ~2x further from goal (16 to 33 px, 38 to 52 deg)"
+75,A,Big progress (60 px to 7 px); ends ~10 deg tilt and pusher ~12 px off
+80,A,Big progress (58 px to 8 px); misses limit by a hair (combined ~9.8 vs ~9.5 px)
+82,A,Block gets within ~8 px; pusher ends far from its spot (~24 px)
+92,B,Position fine; tilt just over the 20 deg limit (measures ~17 deg from video)
+93,F,"Block on goal from start; pusher pushed just past the bottom edge, out of view"
+111,D,"Pushes block away: starts ~15 px from goal, ends ~65 px away"
+112,C,"Hardest start (65 px, 83 deg); moves block closer (24 px) but never fixes the ~78 deg rotation"
+127,B,"Big progress (62 px to 12 px) but ends ~27 deg off, over the 20 deg limit"
+128,A,Ends ~5 px off with ~16 deg tilt and pusher ~10 px off; just outside the limit
+145,A,Marginal: combined error ~9.6 vs ~9.5 px limit; angle within tolerance
+147,A,"Block on target (4 px, 1 deg); pusher ends ~16 px from its spot"
