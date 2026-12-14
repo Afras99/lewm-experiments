@@ -27,7 +27,7 @@ Upstream: [lucas-maes/le-wm](https://github.com/lucas-maes/le-wm) pinned at `8ed
 
 ## Names
 
-- Run: `s1_d025_t0` = size S1, 25% data, train seed 0. Training-length control: `s1_d100_t0_x2` (twice the steps, `--steps-mult 2`). Timing and test runs: `<run>__timing`, `<run>__<tag>`; they never count as real runs.
+- Run: `s1_d025_t0` = size S1, 25% data, train seed 0. Training-length control: `s1_d100_t0_x2` (twice the steps, `--steps-mult 2`). Timing and test runs: `<run>__timing`, `<run>__<tag>`; short or test evals: `<eval_id>__n3` (auto when `--episodes` is below the plan) or `<eval_id>__<tag>`. None of them count: `tables` skips them.
 - Eval: `s1_d025_t0__cem_rate_matched__e42`. `released` = the released checkpoint.
 - Episode n of an eval = `env_{n-1}.mp4` in videos (1-based episodes everywhere).
 
@@ -50,7 +50,7 @@ python -m pytest -q tests        # CPU only, no data needed
 
 - In git: code, configs, `results/eval/<eval_id>/{episodes.csv,summary.json}`, `results/tables/`, `EXPERIMENTS.md`.
 - Outside git under `$LEWM_ROOT` (Drive / RunPod volume): `swm/checkpoints/<run_id>/weights_final.pt`, `runs/<run_id>/` (resume file, configs), `eval/<eval_id>/states.npz`. Keep Drive use under ~1 GB: no per-epoch weights, no videos unless needed.
-- The dataset (13 GB) lives on local disk (`LOCAL_DATASET_DIR`), never on Drive and never in git.
+- The dataset (13 GB download, 46 GB unpacked) lives on local disk (`LOCAL_DATASET_DIR`), never on Drive and never in git.
 
 ## Do
 

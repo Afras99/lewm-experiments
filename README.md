@@ -46,7 +46,7 @@ $LEWM_ROOT/runs/<run_id>/lightning/last.ckpt           resume point, deleted onc
 $LEWM_ROOT/eval/<eval_id>/states.npz                   per-step simulator state (well under 1 MB)
 ```
 
-Drive use for the whole study is under 1 GB: 24 final models are about 0.7 GB (S4 is 0.43 GB of that, and the mentor team trains S4), plus one in-progress resume file and about 50 MB of state logs. The 13 GB dataset goes to the runtime's local disk, not Drive. Per-epoch weights and videos are off by default (`keep_epoch_weights` in grid.yaml, `--video` on eval); turning epoch weights on would add about 17 GB.
+Drive use for the whole study is under 1 GB: 24 final models are about 0.7 GB (S4 is 0.43 GB of that, and the mentor team trains S4), plus one in-progress resume file and about 50 MB of state logs. The dataset (13 GB download, 46 GB unpacked) dataset goes to the runtime's local disk, not Drive. Per-epoch weights and videos are off by default (`keep_epoch_weights` in grid.yaml, `--video` on eval); turning epoch weights on would add about 17 GB.
 
 ## Names
 
@@ -76,4 +76,4 @@ Every train and eval call appends a line to `EXPERIMENTS.md`. Add context with `
 * Evaluation start states are drawn exactly like upstream `eval.py`, so all models see the same 150 starts per eval seed.
 * Official success: at any step within 50, `||[pusher, block] - goal|| < 20` (one distance over the stacked positions) and angle error < 20 deg.
 * Breaks: largest size more than 10 points below S4 at the same data fraction and planner, with the bootstrap interval of the difference excluding zero.
-* `trainer.precision` is bf16, which needs an L4/A100 (Colab Pro). On a T4 pass `--override trainer.precision=16-mixed`.
+* `trainer.precision` is bf16 on every GPU so runs stay comparable. L4/A100 run it natively; a T4 emulates it (slower, same numbers, noted in `train_info.json`). Don't mix precisions across runs.

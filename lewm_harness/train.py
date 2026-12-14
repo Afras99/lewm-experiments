@@ -23,6 +23,19 @@ from . import data as hdata
 from .runs import CONFIGS, Run, grid, lewm_root, upstream_dir
 
 
+def loader_workers(setting, cpus: int | None = None) -> int:
+    """DataLoader workers. 'auto' = upstream's 6, capped at the CPUs this machine has.
+
+    Workers only change how batches are produced, not which batches (the shuffle generator is
+    seeded), so this does not change training.
+    """
+    if setting != "auto":
+        return int(setting)
+    if cpus is None:
+        cpus = len(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else (os.cpu_count() or 1)
+    return max(1, min(6, cpus))
+
+
 def build_cfg(run: Run, overrides: list[str] | None = None):
     from hydra import compose, initialize_config_dir
 
@@ -31,6 +44,8 @@ def build_cfg(run: Run, overrides: list[str] | None = None):
         cfg = compose(config_name="lewm", overrides=[
             f"data.dataset.name={g['dataset']}",
             f"loader.batch_size={g['batch_size']}",
+            f"num_workers={loader_workers(g.get('num_workers', 'auto'))}",
+            f"loader.prefetch_factor={g.get('prefetch_factor', 2)}",
             f"trainer.precision={g['precision']}",
             f"seed={run.seed}",
             f"output_model_name={run.id}",
@@ -98,15 +113,16 @@ def train(run: Run, overrides: list[str] | None = None, max_steps_override: int 
     if max_steps_override:
         max_steps = max_steps_override
     max_epochs = -(-max_steps // len(train_dl))
+    # Every run keeps the grid precision so runs stay comparable. Pre-Ampere GPUs (T4) report
+    # is_bf16_supported() == True but only emulate bf16, which is slower; record it, don't switch.
     precision_note = ""
-    if str(cfg.trainer.precision).startswith("bf16") and torch.cuda.is_available() and not torch.cuda.is_bf16_supported():
-        precision_note = f"{torch.cuda.get_device_name()} has no bf16; switched to 16-mixed"
-        print("WARNING:", precision_note, flush=True)
+    if (str(cfg.trainer.precision).startswith("bf16") and torch.cuda.is_available()
+            and torch.cuda.get_device_capability()[0] < 8):
+        precision_note = f"{torch.cuda.get_device_name()} has no native bf16; bf16 is emulated (slower, same numbers)"
+        print("NOTE:", precision_note, flush=True)
     with open_dict(cfg):
         cfg.trainer.max_epochs = max_epochs
         cfg.trainer.max_steps = max_steps
-        if precision_note:
-            cfg.trainer.precision = "16-mixed"
 
     # ---- model and module (as upstream)
     world_model = hydra.utils.instantiate(cfg.model)

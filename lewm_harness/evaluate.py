@@ -152,7 +152,7 @@ def evaluate(ev: Eval, checkpoint: str, num_eval: int | None = None, video: bool
     ep.to_csv(out_dir / "episodes.csv", index=False)
 
     summary = {
-        "eval_id": ev.id, "run_id": ev.run_id, "planner": ev.planner, "eval_seed": ev.eval_seed,
+        "eval_id": ev.id, "run_id": ev.run_id, "planner": ev.planner, "eval_seed": ev.eval_seed, "tag": ev.tag,
         "checkpoint": checkpoint, "episodes": num_eval,
         "success_rate": float(ep["success_evaluator"].mean() * 100),
         "block_only_success_rate": float(ep["block_only_success"].mean() * 100),

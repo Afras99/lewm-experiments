@@ -15,7 +15,7 @@ import json
 import numpy as np
 import pandas as pd
 
-from .runs import REPO, Run
+from .runs import REPO, Eval, Run
 
 N_BOOT = 10_000
 BREAK_POINTS = 10.0
@@ -25,6 +25,12 @@ def load_episodes(results_dir=REPO / "results" / "eval") -> pd.DataFrame:
     frames = []
     for d in sorted(results_dir.glob("*__*__e*")):
         if not (d / "episodes.csv").exists():
+            continue
+        try:
+            if Eval.parse(d.name).is_test:   # timing / smoke runs and short evals never enter tables
+                continue
+        except ValueError:
+            print(f"Skipping {d.name}: not an eval id")
             continue
         s = json.loads((d / "summary.json").read_text())
         df = pd.read_csv(d / "episodes.csv")

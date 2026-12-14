@@ -15,11 +15,13 @@ train:
   reference_epochs: 10             # every run gets the gradient steps of 10 epochs on 100% data
   subset_seed: 2026                # fixed draw of the 25% episode subset, shared by all sizes and seeds
   batch_size: 128
+  num_workers: auto                # upstream 6, capped at the CPU count (free Colab has 2); does not change training
+  prefetch_factor: 2               # upstream 3; 6 workers x 3 batches of decoded frames OOM-killed a 12 GB Colab runtime
   ckpt_every_n_steps: 500          # Lightning last.ckpt for resume after a disconnect
   keep_epoch_weights: false        # upstream saves weights_epoch_N.pt every epoch (40 files for a 25% run); off to save Drive
   delete_resume_ckpt_when_done: true  # last.ckpt (weights + optimizer, ~3x model size) is removed once weights_final.pt exists
   wandb: false                     # true logs training/val losses to W&B (run `wandb login` first)
-  precision: bf16-mixed            # needs an Ampere+ GPU (L4/A100); use 16-mixed on a T4
+  precision: bf16-mixed            # same on every GPU; native on L4/A100, emulated (slower) on a T4
 
 # released checkpoint, used as the S4 reference and to freeze the failure rules
 released:
