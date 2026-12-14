@@ -2,6 +2,8 @@
 """One entry point for the size study.
 
   python scripts/lewm.py fetch                         # dataset + released checkpoint
+  python scripts/lewm.py split                         # once: validation episodes, 25% subset, max_steps
+  python scripts/lewm.py time --label acct1            # 300-step timing of S1-S3 at 100% and 25% -> results/timing/
   python scripts/lewm.py count                         # S1-S4 parameter counts vs expected
   python scripts/lewm.py status                        # which runs are trained / evaluated
   python scripts/lewm.py train s1_d025_t0              # train (or resume) one run
@@ -52,7 +54,7 @@ def cmd_status(a):
     print(f"{'run':14} {'trained':8} " + " ".join(f"{p[:12]:>12}" for p in g["planners"]))
     for rid in [g["released"]["run_id"]] + [r.id for r in all_runs()]:
         trained = "release" if rid == "released" else ("yes" if run_finished(Run.parse(rid)) else
-                                                       ("partial" if (Run.parse(rid).dir / "lightning" / "last.ckpt").exists() else "-"))
+                                                       ("partial" if any((Run.parse(rid).dir / "lightning" / c).exists() for c in ("last.ckpt", "epoch_end.ckpt")) else "-"))
         cells = []
         for p in g["planners"]:
             n = sum(eval_done(Eval(rid, p, s)) for s in g["eval_seeds"])
@@ -119,6 +121,46 @@ def cmd_fetch(a):
     print("Released checkpoint at", fetch_released_checkpoint())
 
 
+def cmd_split(a):
+    from lewm_harness.train import make_split_file
+    sp = make_split_file()
+    log("note", "split", f"{sp['n_episodes_by_part']} episodes, val clips {sp['n_val_clips']:,}, "
+        f"steps/epoch {sp['steps_per_epoch']}, max_steps {sp['max_steps']:,} (epochs {sp['epochs']}), "
+        f"seed {sp['seed']}, lengths sha {sp['lengths_sha256_16']}")
+    print(json.dumps({k: v for k, v in sp.items() if not isinstance(v, list)}, indent=2))
+    print("Commit configs/split/pusht_split.json and configs/grid.yaml (max_steps).")
+
+
+def cmd_time(a):
+    from lewm_harness import timing
+    from lewm_harness.train import train
+    g = grid()
+    machine = timing.machine_info()
+    print(json.dumps(machine), flush=True)
+    rows = []
+    for size in a.sizes:
+        for frac in a.fractions:
+            run = Run(size, frac, 0)
+            print(f"\n=== timing {run.id}: {a.steps} steps ===", flush=True)
+            run_dir = train(run, max_steps_override=a.steps, tag="timing")
+            d = json.loads((run_dir / "train_done.json").read_text())
+            rows.append({k: d.get(k) for k in (
+                "run_id", "size", "fraction", "gpu", "precision", "num_workers", "sec_per_step",
+                "data_wait_sec_per_step", "compute_sec_per_step", "data_wait_share", "timed_steps",
+                "setup_seconds", "full_run_max_steps", "projected_full_run_hours", "n_params",
+                "steps_per_epoch", "n_episodes_used", "n_val_episodes")} | {"steps": d["global_step"]})
+    max_steps = g["train"].get("max_steps") or rows[0]["full_run_max_steps"]
+    proj = timing.project(rows, max_steps, a.sizes, g["data_fractions"], g["train_seeds"])
+    out = timing.write(machine, rows, proj, a.label)
+    text = timing.report(machine, rows, proj)
+    print("\n" + text + f"\n\nSaved {out.relative_to(out.parents[2])} and results/timing/timing.csv")
+    log("timing", ",".join(r["run_id"] for r in rows),
+        f"{machine['gpu']}, {machine['cpus']} CPUs, {machine['ram_gb']} GB RAM: " +
+        "; ".join(f"{r['run_id']} {r['sec_per_step']:.3f} s/step ({(r.get('data_wait_share') or 0) * 100:.0f}% data wait)"
+                  for r in rows if r.get("sec_per_step")) +
+        f"; grid {proj['grid_hours_total']} h" + (f" (label {a.label})" if a.label else ""), str(out.name))
+
+
 def cmd_tables(a):
     from lewm_harness.results import write_tables
     write_tables()
@@ -171,6 +213,13 @@ def main():
     e.add_argument("--video", action="store_true")
     e.add_argument("--device", default="cuda")
     e.set_defaults(f=cmd_eval)
+    sub.add_parser("split", help="draw the fixed split (val episodes, 25%% subset) and set max_steps").set_defaults(f=cmd_split)
+    tm = sub.add_parser("time", help="time N training steps per size and fraction, write results/timing/")
+    tm.add_argument("--sizes", nargs="+", default=["s1", "s2", "s3"])
+    tm.add_argument("--fractions", nargs="+", type=int, default=[100, 25])
+    tm.add_argument("--steps", type=int, default=300)
+    tm.add_argument("--label", default="", help="e.g. the Colab account or tier: free1, pro")
+    tm.set_defaults(f=cmd_time)
     sub.add_parser("tables").set_defaults(f=cmd_tables)
     sub.add_parser("check-rules", help="compare state-based failure types with the seed-42 hand labels").set_defaults(f=cmd_check_rules)
     n = sub.add_parser("note")

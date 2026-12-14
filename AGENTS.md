@@ -13,8 +13,8 @@ Upstream: [lucas-maes/le-wm](https://github.com/lucas-maes/le-wm) pinned at `8ed
 - **Sizes** (`configs/model/`), latent fixed at 192 in all sizes:
   S4 18,034,478 (released) · S3 6,815,150 · S2 3,285,870 · S1 1,113,646. `python scripts/lewm.py count` must say OK for all four.
   S1's encoder needs `intermediate_size: 384` set explicitly (`vit_hf` otherwise keeps 768 and S1 becomes 1.34M).
-- **Data**: 100% and 25% of training episodes. The 25% subset is drawn once **by episode** with `subset_seed` and is shared by every size and seed.
-- **Training length**: every run gets the gradient steps of 10 epochs on 100% data (25% runs ≈ 40 epochs). Do not train to convergence or early-stop per run.
+- **Data**: 100% and 25% of training episodes. One split, drawn once **by episode** with `subset_seed` and saved in `configs/split/pusht_split.json` (`lewm.py split`): 10% of episodes are validation episodes, held out of every run, so both fractions (and every size and seed) validate on the same episodes; the 25% subset is 25% of the remaining training episodes and is shared by every size and seed. Never redraw it; training checks the file against the dataset.
+- **Training length**: a fixed number of gradient steps, `train.max_steps` in `configs/grid.yaml` = 10 epochs on the 100% training clips; 25% runs get exactly the same number (≈ 40 epochs). Do not train to convergence or early-stop per run.
 - **Seeds**: train seeds 0, 1, 2; eval seeds 42, 43 with 150 episodes each (300 start states per model and planner).
 - **Planners**: released CEM (300 samples, top 30, 30 iterations, horizon 5) and rate-matched CEM (one action per 5-step block, held; everything else identical).
 - **Start states** are drawn exactly as upstream `eval.py` does, so every model sees the same starts for a given eval seed. Do not change the sampling code in `lewm_harness/evaluate.py`.
@@ -38,6 +38,8 @@ Colab: `notebooks/01_runner.ipynb` (setup cell, one `TASK` line, save cell). Any
 ```
 LEWM_ROOT=... STABLEWM_HOME=$LEWM_ROOT/swm LOCAL_DATASET_DIR=... bash scripts/setup.sh
 python scripts/lewm.py fetch | count | status
+python scripts/lewm.py split                         # once; commit configs/split/ and grid.yaml max_steps
+python scripts/lewm.py time --label free1            # 300 steps of S1-S3 at 100%/25% -> results/timing/
 python scripts/lewm.py train s1_d100_t0 [--max-steps 300]
 python scripts/lewm.py train --next --sizes s1 s2
 python scripts/lewm.py eval released | eval <run_id> | eval --missing
@@ -48,8 +50,8 @@ python -m pytest -q tests        # CPU only, no data needed
 
 ## Where things go
 
-- In git: code, configs, `results/eval/<eval_id>/{episodes.csv,summary.json}`, `results/tables/`, `EXPERIMENTS.md`.
-- Outside git under `$LEWM_ROOT` (Drive / RunPod volume): `swm/checkpoints/<run_id>/weights_final.pt`, `runs/<run_id>/` (resume file, configs), `eval/<eval_id>/states.npz`. Keep Drive use under ~1 GB: no per-epoch weights, no videos unless needed.
+- In git: code, configs (incl. `configs/split/pusht_split.json`), `results/eval/<eval_id>/{episodes.csv,summary.json}`, `results/timing/`, `results/tables/`, `EXPERIMENTS.md`.
+- Outside git under `$LEWM_ROOT` (Drive / RunPod volume): `swm/checkpoints/<run_id>/weights_final.pt`, `runs/<run_id>/` (resume files `lightning/last.ckpt` every 500 steps and `lightning/epoch_end.ckpt` every epoch, latest only, both deleted when the run finishes; configs), `eval/<eval_id>/states.npz`. Keep Drive use under ~1 GB: no per-epoch weights, no videos unless needed.
 - The dataset (13 GB download, 46 GB unpacked) lives on local disk (`LOCAL_DATASET_DIR`), never on Drive and never in git.
 
 ## Do

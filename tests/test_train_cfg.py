@@ -22,3 +22,19 @@ def test_build_cfg_uses_grid_settings():
 def test_user_override_wins():
     cfg = build_cfg(Run("s1", 25, 0), ["num_workers=1"])
     assert cfg.loader.num_workers == 1
+
+
+def test_set_grid_max_steps(tmp_path, monkeypatch):
+    import shutil
+    import pytest
+    from lewm_harness import runs, train
+    shutil.copytree(runs.CONFIGS, tmp_path / "configs")
+    monkeypatch.setattr(runs, "CONFIGS", tmp_path / "configs")
+    monkeypatch.setattr(train, "CONFIGS", tmp_path / "configs")
+    assert runs.grid()["train"]["max_steps"] is None
+    train.set_grid_max_steps(123456)
+    assert runs.grid()["train"]["max_steps"] == 123456
+    assert "# set by `lewm.py split`" in (tmp_path / "configs" / "grid.yaml").read_text()   # comments kept
+    train.set_grid_max_steps(123456)                       # same number again is fine
+    with pytest.raises(RuntimeError):
+        train.set_grid_max_steps(99)                       # never silently changed
