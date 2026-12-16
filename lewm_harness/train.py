@@ -177,6 +177,22 @@ def train(run: Run, overrides: list[str] | None = None, max_steps_override: int 
 
     # ---- data (as upstream), then the fixed by-episode split from the repo
     t_setup = time.time()
+    # One-image-per-chunk copy of the dataset (lewm.py rechunk), if made on this machine: same
+    # values, far less decompression per clip. Checked against the original file below.
+    reference = None
+    frames_file = None
+    if g.get("frames_file"):
+        from .rechunk import frames_path
+        data_dir = Path(os.environ.get("LOCAL_DATASET_DIR") or os.environ["STABLEWM_HOME"]) / "datasets"
+        cand = frames_path(data_dir / g["dataset"])
+        if cand.exists():
+            frames_file = cand.name
+            reference, _ = load_lengths(cfg)                    # the original file
+            with open_dict(cfg):
+                cfg.data.dataset.name = frames_file
+        else:
+            print(f"NOTE: {cand.name} not found (run `lewm.py rechunk` once on this machine for faster reads); "
+                  "using the original file.", flush=True)
     dataset, lengths = load_lengths(cfg)
     n_episodes = len(lengths)
     path = split_path()
@@ -210,8 +226,11 @@ def train(run: Run, overrides: list[str] | None = None, max_steps_override: int 
     if strided:
         from . import fastio
         fastio.patch_strided_reads()
-        n_checked = fastio.check_identical(dataset, n=16, seed=cfg.seed)
-        print(f"strided_reads: on; {n_checked} clips identical to upstream's read", flush=True)
+        if reference is not None:
+            reference.transform = dataset.transform
+        n_checked = fastio.check_identical(dataset, n=16, seed=cfg.seed, reference=reference)
+        src = f"{frames_file} vs the original file" if reference is not None else "the original file"
+        print(f"strided_reads: on ({src}); {n_checked} clips identical to upstream's read", flush=True)
 
     rnd_gen = torch.Generator().manual_seed(cfg.seed)
     train_set = torch.utils.data.Subset(dataset, train_idx)
@@ -285,7 +304,7 @@ def train(run: Run, overrides: list[str] | None = None, max_steps_override: int 
         "full_run_max_steps": full_max_steps, "steps_mult": run.steps_mult,
         "precision": str(cfg.trainer.precision), "precision_note": precision_note,
         "num_workers": int(cfg.loader.num_workers), "deterministic": g.get("deterministic"),
-        "strided_reads": strided,
+        "strided_reads": strided, "frames_file": frames_file,
         "gpu": torch.cuda.get_device_name() if torch.cuda.is_available() else "cpu",
         "n_params": sum(p.numel() for p in world_model.parameters()),
     }

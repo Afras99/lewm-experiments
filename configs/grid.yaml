@@ -39,6 +39,11 @@ train:
   # Speed only, samples unchanged: read just the 4 frames each clip uses (upstream reads all 20 of
   # its span and keeps every 5th). train.py compares it with upstream's read on real clips first.
   strided_reads: true
+  # Speed only, data unchanged: train from pusht_expert_train.frames.h5 when it exists on this
+  # machine (`lewm.py rechunk`, once per machine): the same values stored one image per HDF5
+  # chunk instead of 100, so a clip decompresses 4 frames, not 100-200. Checked against the
+  # original file before every run. Without the copy, training uses the original file.
+  frames_file: true
 
 # released checkpoint, used as the S4 reference and to freeze the failure rules
 released:

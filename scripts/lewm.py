@@ -121,6 +121,13 @@ def cmd_fetch(a):
     print("Released checkpoint at", fetch_released_checkpoint())
 
 
+def cmd_rechunk(a):
+    import os
+    from lewm_harness.rechunk import rechunk
+    data_dir = Path(os.environ.get("LOCAL_DATASET_DIR") or os.environ["STABLEWM_HOME"]) / "datasets"
+    rechunk(data_dir / grid()["train"]["dataset"])
+
+
 def cmd_split(a):
     from lewm_harness.train import make_split_file
     sp = make_split_file()
@@ -213,6 +220,7 @@ def main():
     e.add_argument("--video", action="store_true")
     e.add_argument("--device", default="cuda")
     e.set_defaults(f=cmd_eval)
+    sub.add_parser("rechunk", help="once per machine: lossless copy of the dataset with one image per chunk (faster training reads)").set_defaults(f=cmd_rechunk)
     sub.add_parser("split", help="draw the fixed split (val episodes, 25%% subset) and set max_steps").set_defaults(f=cmd_split)
     tm = sub.add_parser("time", help="time N training steps per size and fraction, write results/timing/")
     tm.add_argument("--sizes", nargs="+", default=["s1", "s2", "s3"])

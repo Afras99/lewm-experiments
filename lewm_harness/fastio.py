@@ -77,12 +77,18 @@ def _equal(a, b) -> bool:
     return a == b
 
 
-def check_identical(dataset, n: int = 16, seed: int = 0) -> int:
-    """Raise if patched and original reads differ on `n` clips (raw and transformed). Returns n."""
+def check_identical(dataset, n: int = 16, seed: int = 0, reference=None) -> int:
+    """Raise if patched and original reads differ on `n` clips (raw and transformed). Returns n.
+
+    `reference`: the original dataset file opened the same way (e.g. when `dataset` is the
+    one-frame-per-chunk copy from lewm_harness/rechunk.py); its clips are read with upstream's
+    own reader and must equal this dataset's clips exactly."""
     from stable_worldmodel.data.formats.hdf5 import HDF5Dataset
 
     if not isinstance(dataset, HDF5Dataset) or not getattr(HDF5Dataset, _PATCHED_ATTR, False):
         return 0
+    if reference is not None and list(reference.clip_indices) != list(dataset.clip_indices):
+        raise RuntimeError("The dataset copy and the original have different clips.")
     orig = HDF5Dataset._lewm_original_load_slice
     rng = np.random.default_rng(seed)
     idx = rng.choice(len(dataset), size=min(n, len(dataset)), replace=False)
@@ -90,7 +96,7 @@ def check_identical(dataset, n: int = 16, seed: int = 0) -> int:
         ep, start = dataset.clip_indices[int(i)]
         end = start + dataset.span
         new = _strided_load_slice(dataset, ep, start, end)
-        old = orig(dataset, ep, start, end)
+        old = orig(reference if reference is not None else dataset, ep, start, end)
         if not _equal(new, old):
             raise RuntimeError(f"Strided read differs from the original on clip {int(i)} "
                                f"(episode {ep}, start {start}). Set train.strided_reads: false.")
