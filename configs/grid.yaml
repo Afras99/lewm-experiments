@@ -16,7 +16,7 @@ train:
   # max_steps = reference_epochs x (100% training clips // batch_size), i.e. 10 epochs on the
   # full data and ~40 epochs of the 25% subset. `lewm.py split` computes it from the dataset
   # and writes it here; training refuses to start if this number and the split file disagree.
-  max_steps: null                  # set by `lewm.py split` (10 epochs of 100% data); then fixed
+  max_steps: 139380                  # set by `lewm.py split` (10 epochs of 100% data); then fixed
   reference_epochs: 10
   # One by-episode split, drawn once and saved in the repo, read by every size and train seed:
   # the same validation episodes for both fractions, and the same 25% subset everywhere.
