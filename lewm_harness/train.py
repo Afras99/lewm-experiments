@@ -40,6 +40,20 @@ def loader_workers(setting, cpus: int | None = None) -> int:
     return max(1, min(6, cpus))
 
 
+def loader_prefetch(setting, ram_gb: float | None = None) -> int:
+    """Batches each worker prepares ahead. 'auto' = upstream's 3 when the machine has the RAM for
+    it (Colab Pro L4/A100: 53+ GB), else 2 (a 12 GB free-Colab runtime was OOM-killed at 3).
+    Like workers, this only changes how fast batches arrive, never which batches."""
+    if setting != "auto":
+        return int(setting)
+    if ram_gb is None:
+        try:
+            ram_gb = os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") / 2**30
+        except (ValueError, OSError, AttributeError):
+            ram_gb = 0
+    return 3 if ram_gb >= 24 else 2
+
+
 def span(cfg) -> int:
     return int(cfg.data.dataset.num_steps) * int(cfg.data.dataset.frameskip)
 
@@ -115,7 +129,7 @@ def build_cfg(run: Run, overrides: list[str] | None = None):
             f"data.dataset.name={g['dataset']}",
             f"loader.batch_size={g['batch_size']}",
             f"num_workers={loader_workers(g.get('num_workers', 'auto'))}",
-            f"loader.prefetch_factor={g.get('prefetch_factor', 2)}",
+            f"loader.prefetch_factor={loader_prefetch(g.get('prefetch_factor', 'auto'))}",
             f"trainer.precision={g['precision']}",
             f"seed={run.seed}",
             f"output_model_name={run.id}",

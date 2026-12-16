@@ -8,6 +8,8 @@ Research question (Vizuara RL-CV bootcamp, Problem 3, Option 2): **as LeWorldMod
 
 Upstream: [lucas-maes/le-wm](https://github.com/lucas-maes/le-wm) pinned at `8edfeb336732b5f3ce7b8b210d0ba370a09e2cac` (in `configs/grid.yaml`), checked out by `scripts/setup.sh` into `third_party/le-wm` (not committed). Released checkpoint: `quentinll/lewm-pusht`. Package pins: `requirements.txt`.
 
+Every difference from upstream le-wm, with its reason, is listed in [DEVIATIONS.md](DEVIATIONS.md). Follow upstream wherever possible; add a row there for any new difference.
+
 ## Fixed rules (agreed with the mentor; do not change without a note in EXPERIMENTS.md and the mentor's OK)
 
 - **Sizes** (`configs/model/`), latent fixed at 192 in all sizes:

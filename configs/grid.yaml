@@ -25,7 +25,7 @@ train:
   val_fraction: 0.1                # share of episodes held out for validation (upstream: 10% of clips)
   batch_size: 128
   num_workers: auto                # upstream 6, capped at the CPU count (free Colab has 2); does not change training
-  prefetch_factor: 2               # upstream 3; 6 workers x 3 batches of decoded frames OOM-killed a 12 GB Colab runtime
+  prefetch_factor: auto            # upstream 3 when RAM >= 24 GB (Colab Pro), else 2 (3 OOM-killed a 12 GB free runtime); does not change training
   ckpt_every_n_steps: 500          # Lightning last.ckpt for resume after a disconnect
   ckpt_every_epoch: true           # also epoch_end.ckpt at the end of every epoch (latest only, overwritten)
   keep_epoch_weights: false        # upstream saves weights_epoch_N.pt every epoch (40 files for a 25% run); off to save Drive
