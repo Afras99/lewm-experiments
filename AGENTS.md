@@ -54,7 +54,7 @@ python -m pytest -q tests        # CPU only, no data needed
 
 - In git: code, configs (incl. `configs/split/pusht_split.json`), `results/eval/<eval_id>/{episodes.csv,summary.json}`, `results/timing/`, `results/tables/`, `EXPERIMENTS.md`.
 - Outside git under `$LEWM_ROOT` (Drive / RunPod volume): `swm/checkpoints/<run_id>/weights_final.pt`, `runs/<run_id>/` (resume files `lightning/last.ckpt` every 500 steps and `lightning/epoch_end.ckpt` every epoch, latest only, both deleted when the run finishes; configs), `eval/<eval_id>/states.npz`. Keep Drive use under ~1 GB: no per-epoch weights, no videos unless needed.
-- The dataset (13 GB download, 46 GB unpacked) lives on local disk (`LOCAL_DATASET_DIR`), never on Drive and never in git.
+- The dataset (13 GB download, 46 GB unpacked) is used from local disk (`LOCAL_DATASET_DIR`), never in git. `lewm.py fetch` takes it from a copy on Drive (`DRIVE_DATASET_DIR`, the owner's choice; outside the 1 GB study budget) if present, else the official Hugging Face download.
 
 ## Do
 

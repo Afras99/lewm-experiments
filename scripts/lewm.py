@@ -117,7 +117,9 @@ def cmd_eval(a):
 def cmd_fetch(a):
     import os
     from lewm_harness.assets import fetch_dataset, fetch_released_checkpoint
-    fetch_dataset(Path(os.environ.get("LOCAL_DATASET_DIR") or os.environ["STABLEWM_HOME"]))
+    fetch_dataset(Path(os.environ.get("LOCAL_DATASET_DIR") or os.environ["STABLEWM_HOME"]),
+                  drive_dir=os.environ.get("DRIVE_DATASET_DIR") or None,
+                  save_to_drive=os.environ.get("SAVE_DATASET_TO_DRIVE", "0") == "1")
     print("Released checkpoint at", fetch_released_checkpoint())
 
 
