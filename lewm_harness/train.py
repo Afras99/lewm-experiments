@@ -141,6 +141,25 @@ def build_cfg(run: Run, overrides: list[str] | None = None):
     return cfg
 
 
+def _quiet_forked_workers() -> None:
+    """Stop lancedb's after-fork warning, which can deadlock a DataLoader worker.
+
+    lancedb (imported by stable_worldmodel) registers an os.register_at_fork hook that warns
+    once in every forked child. Lightning's rich progress bar redirects stdout through a rich
+    console whose lock its render thread holds part of the time; a worker forked at that moment
+    inherits the held lock, prints the warning through it and blocks forever (seen on Colab:
+    a 300-step timing run stuck at step 0, GPU idle, worker stack in rich/console.py under
+    lancedb/background_loop.py:_reset_after_fork). Silencing the warning in the parent, which
+    the forked workers inherit, removes the print. Nothing else changes."""
+    import warnings
+    warnings.filterwarnings("ignore", message="lancedb fork support is experimental")
+    try:
+        import lancedb.background_loop as lbl
+        lbl._FORK_WARNED = True
+    except Exception:
+        pass
+
+
 def train(run: Run, overrides: list[str] | None = None, max_steps_override: int | None = None,
           tag: str | None = None) -> Path:
     sys.path.insert(0, str(upstream_dir()))
@@ -154,6 +173,7 @@ def train(run: Run, overrides: list[str] | None = None, max_steps_override: int 
     from train import lejepa_forward
     from utils import SaveCkptCallback, get_column_normalizer, get_img_preprocessor
 
+    _quiet_forked_workers()
     g = grid()["train"]
     # timing / test runs (--max-steps) get their own folder so they never count as the real run
     if max_steps_override and not tag:
