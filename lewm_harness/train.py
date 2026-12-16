@@ -151,6 +151,13 @@ def train(run: Run, overrides: list[str] | None = None, max_steps_override: int 
     cfg = build_cfg(run, overrides)
     with open_dict(cfg):
         cfg.output_model_name = cfg.subdir = rid
+    # Seed python/numpy/torch (CPU+CUDA) before anything random is built: the model's weight
+    # init and SIGReg's random projections use the global RNG. Upstream train.py never seeds
+    # it, and seeding only before fit (as this harness did) left the init unseeded: two runs
+    # with the same train seed started from different weights.
+    pl.seed_everything(cfg.seed, workers=True)
+    if g.get("deterministic"):
+        os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")   # deterministic cuBLAS
     run_dir = lewm_root() / "runs" / rid
     run_dir.mkdir(parents=True, exist_ok=True)
 
@@ -255,7 +262,7 @@ def train(run: Run, overrides: list[str] | None = None, max_steps_override: int 
         "steps_per_epoch": len(train_dl), "max_steps": max_steps, "max_epochs": max_epochs,
         "full_run_max_steps": full_max_steps, "steps_mult": run.steps_mult,
         "precision": str(cfg.trainer.precision), "precision_note": precision_note,
-        "num_workers": int(cfg.loader.num_workers),
+        "num_workers": int(cfg.loader.num_workers), "deterministic": g.get("deterministic"),
         "gpu": torch.cuda.get_device_name() if torch.cuda.is_available() else "cpu",
         "n_params": sum(p.numel() for p in world_model.parameters()),
     }
@@ -269,6 +276,7 @@ def train(run: Run, overrides: list[str] | None = None, max_steps_override: int 
         logger = WandbLogger(project="lewm-size-study", name=rid, id=rid, resume="allow",
                              save_dir=str(run_dir), config=info)
     trainer = pl.Trainer(**OmegaConf.to_container(cfg.trainer, resolve=True), callbacks=callbacks,
+                         deterministic=g.get("deterministic") or None,
                          num_sanity_val_steps=1, logger=logger, enable_checkpointing=True,
                          default_root_dir=str(run_dir))
     resume, resumed_from = None, None
@@ -279,7 +287,6 @@ def train(run: Run, overrides: list[str] | None = None, max_steps_override: int 
                 resume, resumed_from = c, step
     if resume:
         print(f"Resuming from {resume} at step {resumed_from}", flush=True)
-    pl.seed_everything(cfg.seed, workers=True)
     setup_seconds = time.time() - t_setup
     t0 = time.time()
     trainer.fit(module, train_dataloaders=train_dl, val_dataloaders=val_dl,
