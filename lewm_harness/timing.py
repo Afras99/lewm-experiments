@@ -123,14 +123,31 @@ def grid_runs_for(sizes, fractions, seeds, x2_control: bool) -> dict:
 
 
 def project(rows: list[dict], max_steps: int, sizes, fractions, seeds, x2_control=True) -> dict:
-    """Hours for one full run per (size, fraction) and for the whole grid of these sizes."""
-    by_size = {}
+    """Hours for one full run per (size, fraction) and for the whole grid of these sizes.
+
+    Each (size, fraction) is costed at its own measured s/step when the rows carry a fraction
+    (falling back to the size's mean). The S1 2x-steps control is one 100%-data run at twice the
+    steps, so it is costed as 2 x the S1 100% s/step (not 2 average runs, which undercounted it)."""
+    by_size, by_cell = {}, {}
     for r in rows:
         if r.get("sec_per_step"):
             by_size.setdefault(r["size"], []).append(r["sec_per_step"])
+            if r.get("fraction") is not None:
+                by_cell.setdefault((r["size"], int(r["fraction"])), []).append(r["sec_per_step"])
     per_size_sps = {s: sum(v) / len(v) for s, v in by_size.items()}
-    n_runs = grid_runs_for([s for s in sizes if s in per_size_sps], fractions, seeds, x2_control)
-    hours = {s: round(per_size_sps[s] * max_steps / 3600 * n, 1) for s, n in n_runs.items()}
+
+    def sps(size, fraction):
+        v = by_cell.get((size, int(fraction)))
+        return sum(v) / len(v) if v else per_size_sps[size]
+
+    present = [s for s in sizes if s in per_size_sps]
+    n_runs = grid_runs_for(present, fractions, seeds, x2_control)
+    hours = {}
+    for s in present:
+        sec = sum(sps(s, f) for f in fractions) * len(seeds) * max_steps
+        if x2_control and s == "s1":
+            sec += 2 * sps(s, 100) * max_steps
+        hours[s] = round(sec / 3600, 1)
     gpu = rows[0]["gpu"] if rows else "cpu"
     rate = COLAB_UNITS_PER_HOUR.get(gpu_key(gpu) or "", None)
     total = round(sum(hours.values()), 1)

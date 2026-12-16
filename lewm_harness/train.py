@@ -190,6 +190,14 @@ def train(run: Run, overrides: list[str] | None = None, max_steps_override: int 
                 transforms.append(get_column_normalizer(dataset, col, col))
         cfg.model.action_encoder.input_dim = cfg.data.dataset.frameskip * dataset.get_dim("action")
     dataset.transform = spt.data.transforms.Compose(*transforms)
+    # Faster pixel reads with identical samples (lewm_harness/fastio.py): read only the 4 frames
+    # a clip uses instead of all 20 and dropping 16. Checked against upstream's read before training.
+    strided = bool(g.get("strided_reads", False))
+    if strided:
+        from . import fastio
+        fastio.patch_strided_reads()
+        n_checked = fastio.check_identical(dataset, n=16, seed=cfg.seed)
+        print(f"strided_reads: on; {n_checked} clips identical to upstream's read", flush=True)
 
     rnd_gen = torch.Generator().manual_seed(cfg.seed)
     train_set = torch.utils.data.Subset(dataset, train_idx)
@@ -263,6 +271,7 @@ def train(run: Run, overrides: list[str] | None = None, max_steps_override: int 
         "full_run_max_steps": full_max_steps, "steps_mult": run.steps_mult,
         "precision": str(cfg.trainer.precision), "precision_note": precision_note,
         "num_workers": int(cfg.loader.num_workers), "deterministic": g.get("deterministic"),
+        "strided_reads": strided,
         "gpu": torch.cuda.get_device_name() if torch.cuda.is_available() else "cpu",
         "n_params": sum(p.numel() for p in world_model.parameters()),
     }

@@ -1,4 +1,5 @@
 """Training config built from le-wm's own config + the grid (no GPU or data needed)."""
+import re
 from lewm_harness.runs import Run
 from lewm_harness.train import build_cfg, loader_workers
 
@@ -31,6 +32,8 @@ def test_set_grid_max_steps(tmp_path, monkeypatch):
     shutil.copytree(runs.CONFIGS, tmp_path / "configs")
     monkeypatch.setattr(runs, "CONFIGS", tmp_path / "configs")
     monkeypatch.setattr(train, "CONFIGS", tmp_path / "configs")
+    g = tmp_path / "configs" / "grid.yaml"     # the live config already has max_steps set
+    g.write_text(re.sub(r"(?m)^(  max_steps: )\S+", r"\g<1>null", g.read_text(), count=1))
     assert runs.grid()["train"]["max_steps"] is None
     train.set_grid_max_steps(123456)
     assert runs.grid()["train"]["max_steps"] == 123456

@@ -36,6 +36,9 @@ train:
   # shuffle generator and DataLoader workers. "warn" also makes cuDNN/cuBLAS deterministic and
   # warns (instead of failing) on any op that has no deterministic GPU kernel.
   deterministic: warn
+  # Speed only, samples unchanged: read just the 4 frames each clip uses (upstream reads all 20 of
+  # its span and keeps every 5th). train.py compares it with upstream's read on real clips first.
+  strided_reads: true
 
 # released checkpoint, used as the S4 reference and to freeze the failure rules
 released:

@@ -19,6 +19,14 @@ def test_projection_counts_x2_control():
     assert p["colab_units_total"] == round(22 * 1.19)
 
 
+def test_projection_costs_each_fraction_and_control_at_100():
+    rows = [{"size": "s1", "fraction": 100, "sec_per_step": 3.0, "gpu": "NVIDIA L4"},
+            {"size": "s1", "fraction": 25, "sec_per_step": 1.0, "gpu": "NVIDIA L4"}]
+    p = timing.project(rows, 3600, ["s1"], [100, 25], [0, 1, 2])
+    # 3 seeds x (3 h + 1 h) + control 2 x 3 h = 18 h (the old mean-based count gave 16 h)
+    assert p["grid_hours_by_size"] == {"s1": 18.0}
+
+
 def test_write_and_report(tmp_path, monkeypatch):
     monkeypatch.setattr(timing, "TIMING_DIR", tmp_path)
     m = {"gpu": "Tesla T4", "gpu_vram_gb": 15, "cpus": 2, "ram_gb": 12.7, "local_disk_gb": 112}
