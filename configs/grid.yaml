@@ -12,18 +12,31 @@ episodes_per_eval_seed: 150
 
 train:
   dataset: pusht_expert_train.h5   # same file the evaluator uses
-  reference_epochs: 10             # every run gets the gradient steps of 10 epochs on 100% data
-  subset_seed: 2026                # fixed draw of the 25% episode subset, shared by all sizes and seeds
+  # Training length is a fixed number of gradient steps, the same for 100% and 25% runs:
+  # max_steps = reference_epochs x (100% training clips // batch_size), i.e. 10 epochs on the
+  # full data and ~40 epochs of the 25% subset. `lewm.py split` computes it from the dataset
+  # and writes it here; training refuses to start if this number and the split file disagree.
+  max_steps: 139380                  # set by `lewm.py split` (10 epochs of 100% data); then fixed
+  reference_epochs: 10
+  # One by-episode split, drawn once and saved in the repo, read by every size and train seed:
+  # the same validation episodes for both fractions, and the same 25% subset everywhere.
+  split_file: configs/split/pusht_split.json
+  subset_seed: 2026                # seed of the split (validation episodes and the 25% subset)
+  val_fraction: 0.1                # share of episodes held out for validation (upstream: 10% of clips)
   batch_size: 128
   num_workers: auto                # upstream 6, capped at the CPU count (free Colab has 2); does not change training
-  prefetch_factor: 2               # upstream 3; 6 workers x 3 batches of decoded frames OOM-killed a 12 GB Colab runtime
+  prefetch_factor: auto            # upstream 3 when RAM >= 24 GB (Colab Pro), else 2 (3 OOM-killed a 12 GB free runtime); does not change training
   ckpt_every_n_steps: 500          # Lightning last.ckpt for resume after a disconnect
+  ckpt_every_epoch: true           # also epoch_end.ckpt at the end of every epoch (latest only, overwritten)
   keep_epoch_weights: false        # upstream saves weights_epoch_N.pt every epoch (40 files for a 25% run); off to save Drive
-  delete_resume_ckpt_when_done: true  # last.ckpt (weights + optimizer, ~3x model size) is removed once weights_final.pt exists
+  delete_resume_ckpt_when_done: true  # last.ckpt + epoch_end.ckpt (weights + optimizer, ~3x model size) are removed once weights_final.pt exists
   wandb: false                     # true logs training/val losses to W&B (run `wandb login` first)
   precision: bf16-mixed            # same on every GPU; native on L4/A100, emulated (slower) on a T4
+  deterministic: warn               # deterministic cuDNN/cuBLAS kernels (Repro, see DEVIATIONS.md); false = faster, slightly noisier
+  strided_reads: true              # speed only, identical samples: read just the 4 frames a clip uses (DEVIATIONS.md)
+  frames_file: true                # speed only, identical data: use the one-image-per-chunk copy if present (DEVIATIONS.md)
 
-# released checkpoint, used as the S4 reference and to freeze the failure rules
+# released checkpoint, used as the S4 reference and to fix the failure rules
 released:
   run_id: released
   checkpoint: pusht/lewm

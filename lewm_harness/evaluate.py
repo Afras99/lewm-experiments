@@ -112,6 +112,15 @@ def evaluate(ev: Eval, checkpoint: str, num_eval: int | None = None, video: bool
         if c != "action":
             process[f"goal_{c}"] = proc
 
+    # Global RNGs seeded with the eval seed, in case anything in the policy/world draws from
+    # them. Start states (own numpy Generator) and CEM samples (solver's own torch Generator,
+    # planner seed = eval seed) are seeded separately, exactly as upstream.
+    import random
+    random.seed(ev.eval_seed)
+    np.random.seed(ev.eval_seed)
+    torch.manual_seed(ev.eval_seed)
+    torch.backends.cudnn.benchmark = False
+    torch.backends.cudnn.deterministic = True
     model = swm.wm.utils.load_pretrained(checkpoint).to(device).eval()
     model.requires_grad_(False)
     model.interpolate_pos_encoding = True

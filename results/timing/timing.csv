@@ -1,0 +1,7 @@
+when_utc,label,gpu,cpus,ram_gb,run_id,size,fraction,steps,sec_per_step,data_wait_sec_per_step,compute_sec_per_step,data_wait_share,setup_seconds,precision,num_workers,projected_full_run_hours
+20261216-1001,pro_l4,NVIDIA L4,12,53.0,s1_d100_t0__timing,s1,100,300,0.8440382472106389,0.7096,0.1344,0.841,1.4,bf16-mixed,6,32.68
+20261216-1001,pro_l4,NVIDIA L4,12,53.0,s1_d025_t0__timing,s1,25,300,0.3294135008539472,0.1784,0.151,0.541,3.6,bf16-mixed,6,12.75
+20261216-1001,pro_l4,NVIDIA L4,12,53.0,s2_d100_t0__timing,s2,100,300,0.7579966076782771,0.5476,0.2104,0.722,3.3,bf16-mixed,6,29.35
+20261216-1001,pro_l4,NVIDIA L4,12,53.0,s2_d025_t0__timing,s2,25,300,0.35488515155656,0.1306,0.2243,0.368,3.5,bf16-mixed,6,13.74
+20261216-1001,pro_l4,NVIDIA L4,12,53.0,s3_d100_t0__timing,s3,100,300,0.7833907766001565,0.4247,0.3587,0.542,3.2,bf16-mixed,6,30.33
+20261216-1001,pro_l4,NVIDIA L4,12,53.0,s3_d025_t0__timing,s3,25,300,0.4080564890589033,0.0438,0.3642,0.107,3.8,bf16-mixed,6,15.8

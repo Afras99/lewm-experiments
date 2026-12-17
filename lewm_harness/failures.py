@@ -9,9 +9,9 @@ Note the 20 units is ONE distance over the stacked 4-vector, not 20 for each bod
 
 Block-only success: || block xy - goal block xy || < 20 and angle error < 20 deg (pusher ignored).
 
-Failure types (first rule that matches wins). The thresholds in RULES are a DRAFT: freeze
-them on the released checkpoint's three seeds and check them against the hand labels for
-seed 42 (notebooks/LeWorldModel_PushT_Colab.ipynb) before evaluating any new model. After that, do not change them.
+Failure types (first rule that matches wins). The thresholds in RULES are LOCKED (since 16 Dec
+2026, unchanged since commit 91fdec0): checked on the released checkpoint's three seeds against
+the seed-42 hand labels (results/RESULTS.md, section 4). Do not change them.
 """
 from __future__ import annotations
 

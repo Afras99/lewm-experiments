@@ -1,6 +1,6 @@
 """Collect evaluations into tables, bootstrap intervals, and the pre-registered "breaks" rule.
 
-Statistics (fixed before any result, as agreed with the mentor):
+Statistics (fixed before any result):
   * a cell = (size, data fraction, planner); its number = mean success over the 3 train seeds,
     each seed evaluated on the same 300 start states (eval seeds 42 + 43, 150 each)
   * 95% interval: bootstrap that resamples train seeds and start states together

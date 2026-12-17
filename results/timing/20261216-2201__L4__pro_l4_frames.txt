@@ -1,0 +1,13 @@
+Final 300-step timing (lewm.py time --label pro_l4_frames), Colab Pro L4, 16 Dec 2026 22:01 UTC.
+Copied verbatim from the notebook's printed report on 18 Dec; the JSON it saved was lost when the
+Colab runtime was reset. All six runs printed "16 clips identical" (frames copy vs upstream's read).
+
+GPU NVIDIA L4 (22.0 GB), 12 CPUs, 53.0 GB RAM, disk 253 GB
+run                     s/step    data  compute  data% full run h
+s1_d100_t0__timing       0.388   0.259    0.130    67%       15.0
+s1_d025_t0__timing       0.314   0.118    0.196    38%       12.2
+s2_d100_t0__timing       0.348   0.126    0.222    36%       13.5
+s2_d025_t0__timing       0.286   0.049    0.236    17%       11.1
+s3_d100_t0__timing       0.377   0.015    0.362     4%       14.6
+s3_d025_t0__timing       0.381   0.015    0.366     4%       14.7
+Full run = 139,380 steps. Grid ({'s1': 8, 's2': 6, 's3': 6} run-equivalents): S1 111.6 h, S2 73.6 h, S3 88.1 h = 273.3 h = ~467 Colab units at 1.71/h

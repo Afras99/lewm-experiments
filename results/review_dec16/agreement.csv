@@ -1,0 +1,21 @@
+episode,hand_label,note,success_evaluator,failure_type,final_block_pos,final_pusher_pos,final_block_ang_deg,agrees
+6,A,"Block placed by step ~26 (5 px, 3 deg off); pusher wanders and ends ~13 px from its spot",False,pusher_only,15.466432138053433,29.9454234761632,5.502673602929073,True
+14,A,"Block ~9 px short, angle fine; pusher ~12 px off; roams after step ~27 without closing the gap",True,success,8.761648741872696,16.658907018270753,10.414358257733625,False
+15,D,Block started on goal; pusher knocked it ~14 px off on the way to its own spot,False,pushed_away,33.962964546542416,50.11875676788954,5.062536212813451,True
+34,A,"Marginal: block and pusher each ~7 px off, just over the limit; 11 deg tilt is within tolerance",True,success,17.726335631818536,4.30145080496677,6.03160345225486,False
+49,A,"Did the hard part (~110 deg rotation from 31 px away); block ends ~7 px off, pusher ~16 px off",False,pusher_only,17.760207162853803,33.6279517164971,8.013724349392561,True
+55,G,Block moves only ~3 px all episode; stays ~13 px from goal while pusher roams,False,barely_moves,22.45039157812443,34.47887279896551,4.034633723861552,True
+64,A,Good progress from 48 px; ends ~11 px off with ~18 deg tilt (both slightly off),False,near_miss,33.45898681279544,18.58732070675568,10.71912812868876,True
+67,F,Block on goal from start and never moves; pusher ends ~13 px from its spot,False,pusher_only,0.0,39.7168022343468,0.0,True
+70,D,"Big moves but overshoots and over-rotates; ends ~2x further from goal (16 to 33 px, 38 to 52 deg)",False,pushed_away,108.65680081794883,25.817504594875427,60.326433485559946,True
+75,A,Big progress (60 px to 7 px); ends ~10 deg tilt and pusher ~12 px off,False,near_miss,22.752390118010293,29.437035980783616,12.82375529877981,True
+80,A,Big progress (58 px to 8 px); misses limit by a hair (combined ~9.8 vs ~9.5 px),True,success,18.33422849361088,7.173236466877385,3.520443422764652,False
+82,A,Block gets within ~8 px; pusher ends far from its spot (~24 px),False,pusher_only,19.22137909455024,71.23879012319841,2.3247039759984998,True
+92,B,Position fine; tilt just over the 20 deg limit (measures ~17 deg from video),False,near_miss,20.57001456564408,17.756682071766615,25.88729804875126,True
+93,F,"Block on goal from start; pusher pushed just past the bottom edge, out of view",False,pusher_only,0.0,34.89695852100342,0.0,True
+111,D,"Pushes block away: starts ~15 px from goal, ends ~65 px away",False,pushed_away,136.94275616267996,75.82106919091609,11.153739895765842,True
+112,C,"Hardest start (65 px, 83 deg); moves block closer (24 px) but never fixes the ~78 deg rotation",False,stall,60.18787211345743,137.7575101889976,25.44931899841336,True
+127,B,"Big progress (62 px to 12 px) but ends ~27 deg off, over the 20 deg limit",False,wrong_angle,18.517536275388053,10.403704630656405,24.435029076477296,True
+128,A,Ends ~5 px off with ~16 deg tilt and pusher ~10 px off; just outside the limit,False,pusher_only,19.327532346339712,19.157860891633288,13.392563207574716,True
+145,A,Marginal: combined error ~9.6 vs ~9.5 px limit; angle within tolerance,True,success,9.909455263038192,10.69753084261846,6.131979912297368,False
+147,A,"Block on target (4 px, 1 deg); pusher ends ~16 px from its spot",False,pusher_only,9.20176758167041,37.82284575135506,0.2434245269246694,True
