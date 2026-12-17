@@ -9,7 +9,7 @@ Note the 20 units is ONE distance over the stacked 4-vector, not 20 for each bod
 
 Block-only success: || block xy - goal block xy || < 20 and angle error < 20 deg (pusher ignored).
 
-Failure types (first rule that matches wins). The thresholds in RULES are FROZEN (v1, 16 Dec
+Failure types (first rule that matches wins). The thresholds in RULES are LOCKED (since 16 Dec
 2026, unchanged since commit 91fdec0): checked on the released checkpoint's three seeds against
 the seed-42 hand labels (results/RESULTS.md, section 4). Do not change them.
 """

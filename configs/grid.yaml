@@ -36,7 +36,7 @@ train:
   strided_reads: true              # speed only, identical samples: read just the 4 frames a clip uses (DEVIATIONS.md)
   frames_file: true                # speed only, identical data: use the one-image-per-chunk copy if present (DEVIATIONS.md)
 
-# released checkpoint, used as the S4 reference and to freeze the failure rules
+# released checkpoint, used as the S4 reference and to fix the failure rules
 released:
   run_id: released
   checkpoint: pusht/lewm
