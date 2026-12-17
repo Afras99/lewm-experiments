@@ -13,7 +13,7 @@ the code writes automatically (when, which run, which code version).
 | Four sizes, latent 192 | 14 Dec | S4 18.0M (released) · S3 6.8M · S2 3.3M · S1 1.1M parameters | [AGENTS.md](../AGENTS.md) |
 | Step count | 17 Dec | 139,380 steps for both 100% and 25% data (10 epochs of 100%) | [1](#1-data-split-and-training-length) |
 | 25% subset with seed | 17 Dec | 4,204 episodes, seed 2026; 1,868 validation episodes held out. Open: 4,204 or 5,000? | [1](#1-data-split-and-training-length) |
-| GPU, 300-step timing | 17 Dec | NVIDIA L4: S1 / S2 / S3 = 0.39 / 0.35 / 0.38 s/step at 100% data; all S1-S3 runs ≈ 273 GPU h | [2](#2-timing-300-training-steps-on-an-nvidia-l4) |
+| GPU, 300-step timing | 17 Dec | NVIDIA L4: S1 / S2 / S3 = 0.39 / 0.35 / 0.38 s/step at 100% data; all S1-S3 runs ≈ 273 GPU h (469 h before the speed fixes) | [2](#2-timing-300-training-steps-on-an-nvidia-l4) |
 | Released model, rate-matched CEM | 20 Dec | Success 86.7% with CEM, 83.8% rate-matched (seeds 42/43/44, 450 starts each) | [3](#3-released-checkpoint-released-cem-vs-rate-matched-cem) |
 | Failure rules vs seed-42 labels | 20 Dec | Frozen v1, no tuning; 16/16 agree on episodes that failed in both runs | [4](#4-failure-rules-frozen-v1) |
 | S1-S3 training (18 runs + S1 2x control) | 21 Dec - 3 Jan | Not started | [6](#6-size-study-results) |
@@ -49,11 +49,16 @@ control), before evaluation:
 
 | | S1 | S2 | S3 | Total |
 |---|---:|---:|---:|---:|
-| Upstream reading (Dec 16 estimate, 449.4 h; recomputed per cell) | 193.5 | 121.3 | 130.0 | 444.8 |
-| Final | 111.6 | 73.6 | 88.1 | **273.3** |
+| Upstream data reading (Dec 16) | 201.6 | 129.3 | 138.3 | 469.2 |
+| + read only the 4 frames used | 193.5 | 121.3 | 130.0 | 444.8 |
+| + one-image-per-chunk copy (final) | 111.6 | 73.6 | 88.1 | **273.3** |
+
+The Dec 16 report printed 449.4 h for the upstream row: an older version of the projection counted
+the S1 2x control as two average S1 runs instead of two S1 100% runs. 469.2 h is the same
+measurements with the corrected formula (`lewm_harness/timing.py: project`).
 
 Why it got faster, with training unchanged (details in [DEVIATIONS.md](../DEVIATIONS.md)): the GPU
-was waiting for data 50-84% of the time at 100% data. Each clip uses 4 images (every 5th frame),
+was waiting for data 54-84% of the time at 100% data (Dec 16). Each clip uses 4 images (every 5th frame),
 but upstream's loader read 20 and dropped 16, and the dataset stores images compressed in blocks of
 100, so each clip unpacked 100-200 images. Now only the 4 images are read, from a lossless copy of
 the file with one image per block. Before every run, 16 clips are built both ways (upstream's
@@ -62,10 +67,11 @@ loader on the original file) and must be identical, or training stops; all six r
 Also measured on Dec 16: S1 100% with 11 workers and upstream reading was slower, 1.146 s/step
 (88% data wait), so more workers did not help before the read fixes.
 
-Raw files: [timing/20261216-1001__L4__pro_l4.json](timing/20261216-1001__L4__pro_l4.json),
-[timing/timing.csv](timing/timing.csv), [timing/w11_s1_d100_train_done.json](timing/w11_s1_d100_train_done.json).
-The JSON files of the two later rounds were lost when the Colab runtime reset; their numbers above
-were read from each run's `train_done.json` before that.
+Raw files: Dec 16 [timing/20261216-1001__L4__pro_l4.json](timing/20261216-1001__L4__pro_l4.json) and
+[timing/timing.csv](timing/timing.csv); final round [timing/20261216-2201__L4__pro_l4_frames.txt](timing/20261216-2201__L4__pro_l4_frames.txt)
+(the notebook's printed report; its JSON was lost when the Colab runtime reset); 11-worker test
+[timing/w11_s1_d100_train_done.json](timing/w11_s1_d100_train_done.json). The middle round (4-frame
+reads only) was read from each run's `train_done.json` before the reset.
 
 ## 3. Released checkpoint: released CEM vs rate-matched CEM
 
