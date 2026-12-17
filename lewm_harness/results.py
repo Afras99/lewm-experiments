@@ -7,6 +7,8 @@ Statistics (fixed before any result):
   * comparisons with S4 are paired on start states
   * planning "breaks" at the largest size whose success is > 10 points below S4 at the same
     data fraction and planner, with the interval of the difference excluding zero
+  * the S1 2x-steps control is its own cell (s1_x2), outside the "breaks" rule
+  * a cell with a missing evaluation is marked complete = False (computed on what exists)
 """
 from __future__ import annotations
 
@@ -39,7 +41,9 @@ def load_episodes(results_dir=REPO / "results" / "eval") -> pd.DataFrame:
             df["size"], df["fraction"], df["train_seed"] = "released", 100, -1
         else:
             r = Run.parse(s["run_id"])
-            df["size"], df["fraction"], df["train_seed"] = r.size, r.fraction, r.seed
+            # the S1 2x-steps control is its own cell ("s1_x2"), never pooled with the s1 runs
+            size = r.size + (f"_x{r.steps_mult}" if r.steps_mult != 1 else "")
+            df["size"], df["fraction"], df["train_seed"] = size, r.fraction, r.seed
         df["start_id"] = df["eval_seed"].astype(str) + ":" + df["episode"].astype(str)
         frames.append(df)
     return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame()
@@ -57,8 +61,10 @@ def bootstrap_cell(df: pd.DataFrame, metric="success_evaluator", rng=None):
     s, n = m.shape
     seeds = rng.integers(0, s, (N_BOOT, s))
     starts = rng.integers(0, n, (N_BOOT, n))
-    boot = np.array([m[seeds[b]][:, starts[b]].mean() for b in range(N_BOOT)]) * 100
-    return m.mean() * 100, np.percentile(boot, 2.5), np.percentile(boot, 97.5)
+    # nanmean: a seed missing some start states (incomplete eval) must not turn the cell into NaN;
+    # cell_table flags such cells as incomplete
+    boot = np.array([np.nanmean(m[seeds[b]][:, starts[b]]) for b in range(N_BOOT)]) * 100
+    return np.nanmean(m) * 100, np.percentile(boot, 2.5), np.percentile(boot, 97.5)
 
 
 def bootstrap_diff(a: pd.DataFrame, ref: pd.DataFrame, metric="success_evaluator", rng=None):
@@ -72,16 +78,19 @@ def bootstrap_diff(a: pd.DataFrame, ref: pd.DataFrame, metric="success_evaluator
     diffs = np.empty(N_BOOT)
     for b in range(N_BOOT):
         st = rng.integers(0, n, n)
-        diffs[b] = (ma[rng.integers(0, len(ma), len(ma))][:, st].mean()
-                    - mr[rng.integers(0, len(mr), len(mr))][:, st].mean())
-    return (ma.mean() - mr.mean()) * 100, np.percentile(diffs, 2.5) * 100, np.percentile(diffs, 97.5) * 100
+        diffs[b] = (np.nanmean(ma[rng.integers(0, len(ma), len(ma))][:, st])
+                    - np.nanmean(mr[rng.integers(0, len(mr), len(mr))][:, st]))
+    return (np.nanmean(ma) - np.nanmean(mr)) * 100, np.percentile(diffs, 2.5) * 100, np.percentile(diffs, 97.5) * 100
 
 
 def cell_table(eps: pd.DataFrame) -> pd.DataFrame:
     rows = []
     for (size, frac, planner), df in eps.groupby(["size", "fraction", "planner"]):
         row = {"size": size, "fraction": frac, "planner": planner,
-               "train_seeds": df["train_seed"].nunique(), "start_states": df["start_id"].nunique()}
+               "train_seeds": df["train_seed"].nunique(), "start_states": df["start_id"].nunique(),
+               # every train seed evaluated on every start state of the cell
+               "complete": bool(len(df.drop_duplicates(["train_seed", "start_id"]))
+                                == df["train_seed"].nunique() * df["start_id"].nunique())}
         for metric, name in [("success_evaluator", "success"), ("block_only_success", "block_only")]:
             mean, lo, hi = bootstrap_cell(df, metric)
             row.update({f"{name}_%": round(mean, 1), f"{name}_lo": round(lo, 1), f"{name}_hi": round(hi, 1)})

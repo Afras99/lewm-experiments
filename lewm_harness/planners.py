@@ -1,4 +1,4 @@
-"""Rate-matched CEM (Yin et al., arXiv 2611.41001), on top of stable_worldmodel's CEMSolver.
+"""Rate-matched CEM (arXiv 2611.41001), on top of stable_worldmodel's CEMSolver.
 
 The released planner samples a different action for every env step inside each 5-step block:
 horizon 5 x action_block 5 x 2 dims = 50 numbers per candidate on Push-T. Rate-matched CEM
