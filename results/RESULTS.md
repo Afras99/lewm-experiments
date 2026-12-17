@@ -8,15 +8,15 @@ the code writes automatically (when, which run, which code version).
 
 ## Summary (17 December 2026)
 
-| Mentor's item | Due | Result in one line | Details |
+| Item | Due | Result in one line | Details |
 |---|---|---|---|
 | Four sizes, latent 192 | 14 Dec | S4 18.0M (released) · S3 6.8M · S2 3.3M · S1 1.1M parameters | [AGENTS.md](../AGENTS.md) |
 | Step count | 17 Dec | 139,380 steps for both 100% and 25% data (10 epochs of 100%) | [1](#1-data-split-and-training-length) |
-| 25% subset with seed | 17 Dec | 4,204 episodes, seed 2026; 1,868 validation episodes held out. Open: 4,204 or 5,000? | [1](#1-data-split-and-training-length) |
+| 25% subset with seed | 17 Dec | 4,204 episodes, seed 2026; 1,868 validation episodes held out | [1](#1-data-split-and-training-length) |
 | GPU, 300-step timing | 17 Dec | NVIDIA L4: S1 / S2 / S3 = 0.39 / 0.35 / 0.38 s/step at 100% data; all S1-S3 runs ≈ 273 GPU h (469 h before the speed fixes) | [2](#2-timing-300-training-steps-on-an-nvidia-l4) |
 | Released model, rate-matched CEM | 20 Dec | Success 86.7% with CEM, 83.8% rate-matched (seeds 42/43/44, 450 starts each) | [3](#3-released-checkpoint-released-cem-vs-rate-matched-cem) |
 | Failure rules vs seed-42 labels | 20 Dec | Locked, no tuning; 16/16 agree on episodes that failed in both runs | [4](#4-failure-rules-locked) |
-| S1-S3 training (18 runs + S1 2x control) | 21 Dec - 3 Jan | Not started | [6](#6-size-study-results) |
+| S1-S3 training (18 runs + S1 2x control) | 21 Dec - 3 Jan | Not started | [5](#5-size-study-results) |
 
 ## 1. Data split and training length
 
@@ -96,7 +96,7 @@ earlier seed-42 run without the global seed; it does not count.
 ## 4. Failure rules, locked
 
 Locked means the rules that name why an episode failed are fixed now, before any small model is
-evaluated, and are not changed after seeing its results (the mentor's no-peeking rule).
+evaluated, and are not changed after seeing its results (decided before seeing any results).
 
 The classifier and hand mapping of
 [lewm_harness/failures.py at 91fdec0](https://github.com/Afras99/lewm-experiments/blob/91fdec0f7785c5158321de4c13eeca9c689cbe74/lewm_harness/failures.py),
@@ -126,13 +126,7 @@ became successes in the rerun (14, 34, 80, 145): this compares reruns, not ident
 Raw files: [review_dec16/](review_dec16/) (`agreement.csv`, `comparison.csv` and the audit script `run_audit.py`
 that produced them, using `lewm_harness/failures.py` at commit 91fdec0).
 
-## 5. Open questions
-
-- 25% subset: keep 4,204 episodes (exactly 25%) or use 5,000 (29.7%)? Mentor's call.
-- Deterministic GPU kernels (`deterministic: warn` in grid.yaml): keep, or turn off for speed?
-- Data workers: stay at upstream's 6.
-
-## 6. Size study results
+## 5. Size study results
 
 Not started. When runs finish, `lewm.py tables` writes the full tables (every cell, intervals,
 failure types) to [tables/](tables/); this section keeps only the headline table and the "breaks"

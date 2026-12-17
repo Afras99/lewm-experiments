@@ -12,7 +12,7 @@ Every difference from upstream le-wm, with its reason, is listed in [DEVIATIONS.
 
 Everything measured goes on one page, [results/RESULTS.md](results/RESULTS.md); the append-only run log is [results/EXPERIMENTS.md](results/EXPERIMENTS.md). Keep this file for rules, DEVIATIONS.md for differences from upstream, RESULTS.md for numbers: do not repeat the same facts in other places.
 
-## Fixed rules (agreed with the mentor; do not change without a note in results/EXPERIMENTS.md and the mentor's OK)
+## Fixed rules (agreed with the mentor; do not change them)
 
 - **Sizes** (`configs/model/`), latent fixed at 192 in all sizes:
   S4 18,034,478 (released) · S3 6,815,150 · S2 3,285,870 · S1 1,113,646. `python scripts/lewm.py count` must say OK for all four.
