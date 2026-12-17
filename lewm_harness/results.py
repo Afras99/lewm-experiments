@@ -7,6 +7,8 @@ Statistics (fixed before any result):
   * comparisons with S4 are paired on start states
   * planning "breaks" at the largest size whose success is > 10 points below S4 at the same
     data fraction and planner, with the interval of the difference excluding zero
+  * the S1 2x-steps control is its own cell (s1_x2), outside the "breaks" rule
+  * a cell with a missing evaluation is marked complete = False (computed on what exists)
 """
 from __future__ import annotations
 
