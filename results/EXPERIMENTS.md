@@ -1,6 +1,7 @@
 # Experiment log
 
-Append-only. One line per training session, evaluation or note. Newest at the bottom.
+Append-only, written by the code. One line per training session, evaluation or note; newest at the bottom.
+Results are summarised in RESULTS.md. Columns: id = run or eval id; where = its files; harness commit = the code version that produced it (-dirty: uncommitted changes).
 
 | when (UTC) | kind | id | result | where | harness commit |
 |---|---|---|---|---|---|

@@ -1,21 +1,22 @@
 # Results: how small can LeWorldModel get before planning on Push-T breaks?
 
-The one page for everything measured so far. Raw files are linked from each section; the
-append-only log of every run is [EXPERIMENTS.md](EXPERIMENTS.md). The agreed plan is in
-[AGENTS.md](../AGENTS.md) ("Fixed rules"); every difference from upstream le-wm, with its reason,
-is in [DEVIATIONS.md](../DEVIATIONS.md).
+**Start here.** The table below gives every result in one line, with a link to its detail section
+further down this page. Each section links its raw files (`eval/`, `timing/`, `review_dec16/`,
+later `tables/`). Other files: the plan is [AGENTS.md](../AGENTS.md), differences from upstream
+le-wm are [DEVIATIONS.md](../DEVIATIONS.md), and [EXPERIMENTS.md](EXPERIMENTS.md) is the run log
+the code writes automatically (when, which run, which code version).
 
-## Status (17 December 2026)
+## Summary (17 December 2026)
 
-| Mentor's item | Due | Status |
-|---|---|---|
-| Four sizes S1-S4, latent 192 | 14 Dec | Done: S4 18,034,478 · S3 6,815,150 · S2 3,285,870 · S1 1,113,646 (`lewm.py count`) |
-| Step count in the training config | 17 Dec | Done: 139,380 steps for both fractions (section 1) |
-| 25% subset file with its seed | 17 Dec | Done: 4,204 episodes, seed 2026 (section 1). Open: keep 4,204 or use 5,000? |
-| GPU and 300-step timing of S1, S2, S3 | 17 Dec | Done: NVIDIA L4 (section 2) |
-| Released checkpoint with rate-matched CEM, seeds 42/43/44 | 20 Dec | Done (section 3) |
-| Failure rules frozen, checked against seed-42 hand labels | 20 Dec | Frozen v1 (section 4) |
-| S1, S2, S3 training (18 runs + S1 2x control) | 21 Dec - 3 Jan | Not started |
+| Mentor's item | Due | Result in one line | Details |
+|---|---|---|---|
+| Four sizes, latent 192 | 14 Dec | S4 18.0M (released) · S3 6.8M · S2 3.3M · S1 1.1M parameters | [AGENTS.md](../AGENTS.md) |
+| Step count | 17 Dec | 139,380 steps for both 100% and 25% data (10 epochs of 100%) | [1](#1-data-split-and-training-length) |
+| 25% subset with seed | 17 Dec | 4,204 episodes, seed 2026; 1,868 validation episodes held out. Open: 4,204 or 5,000? | [1](#1-data-split-and-training-length) |
+| GPU, 300-step timing | 17 Dec | NVIDIA L4: S1 / S2 / S3 = 0.39 / 0.35 / 0.38 s/step at 100% data; all S1-S3 runs ≈ 273 GPU h | [2](#2-timing-300-training-steps-on-an-nvidia-l4) |
+| Released model, rate-matched CEM | 20 Dec | Success 86.7% with CEM, 83.8% rate-matched (seeds 42/43/44, 450 starts each) | [3](#3-released-checkpoint-released-cem-vs-rate-matched-cem) |
+| Failure rules vs seed-42 labels | 20 Dec | Frozen v1, no tuning; 16/16 agree on episodes that failed in both runs | [4](#4-failure-rules-frozen-v1) |
+| S1-S3 training (18 runs + S1 2x control) | 21 Dec - 3 Jan | Not started | [6](#6-size-study-results) |
 
 ## 1. Data split and training length
 
@@ -124,4 +125,6 @@ classifier `frozen_rules.py` and the audit script `run_audit.py`).
 
 ## 6. Size study results
 
-Not started. Tables will be generated here by `lewm.py tables` (results/tables/) once runs finish.
+Not started. When runs finish, `lewm.py tables` writes the full tables (every cell, intervals,
+failure types) to [tables/](tables/); this section keeps only the headline table and the "breaks"
+verdict, and links to them.
