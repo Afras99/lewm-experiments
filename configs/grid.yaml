@@ -32,18 +32,9 @@ train:
   delete_resume_ckpt_when_done: true  # last.ckpt + epoch_end.ckpt (weights + optimizer, ~3x model size) are removed once weights_final.pt exists
   wandb: false                     # true logs training/val losses to W&B (run `wandb login` first)
   precision: bf16-mixed            # same on every GPU; native on L4/A100, emulated (slower) on a T4
-  # Seeds: train seed -> python/numpy/torch/CUDA RNGs (weight init, SIGReg projections), the
-  # shuffle generator and DataLoader workers. "warn" also makes cuDNN/cuBLAS deterministic and
-  # warns (instead of failing) on any op that has no deterministic GPU kernel.
-  deterministic: warn
-  # Speed only, samples unchanged: read just the 4 frames each clip uses (upstream reads all 20 of
-  # its span and keeps every 5th). train.py compares it with upstream's read on real clips first.
-  strided_reads: true
-  # Speed only, data unchanged: train from pusht_expert_train.frames.h5 when it exists on this
-  # machine (`lewm.py rechunk`, once per machine): the same values stored one image per HDF5
-  # chunk instead of 100, so a clip decompresses 4 frames, not 100-200. Checked against the
-  # original file before every run. Without the copy, training uses the original file.
-  frames_file: true
+  deterministic: warn               # deterministic cuDNN/cuBLAS kernels (Repro, see DEVIATIONS.md); false = faster, slightly noisier
+  strided_reads: true              # speed only, identical samples: read just the 4 frames a clip uses (DEVIATIONS.md)
+  frames_file: true                # speed only, identical data: use the one-image-per-chunk copy if present (DEVIATIONS.md)
 
 # released checkpoint, used as the S4 reference and to freeze the failure rules
 released:

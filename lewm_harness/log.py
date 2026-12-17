@@ -1,4 +1,4 @@
-"""Append-only experiment log (EXPERIMENTS.md at the repo root).
+"""Append-only experiment log (results/EXPERIMENTS.md).
 
 Training and evaluation write one line each automatically; add your own notes with
 `python scripts/lewm.py note "..."`. Never edit old lines: add a new one that corrects them.
@@ -12,7 +12,7 @@ from datetime import datetime, timezone
 
 from .runs import REPO
 
-LOG = Path(os.environ.get("LEWM_LOG", REPO / "EXPERIMENTS.md"))  # LEWM_LOG: tests only
+LOG = Path(os.environ.get("LEWM_LOG", REPO / "results" / "EXPERIMENTS.md"))  # LEWM_LOG: tests only
 HEADER = (
     "# Experiment log\n\n"
     "Append-only. One line per training session, evaluation or note. Newest at the bottom.\n\n"
