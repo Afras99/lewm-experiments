@@ -20,3 +20,28 @@ def test_breaks_rule():
     assert not t.set_index("size").loc["s3", "breaks"]
     assert t.set_index("size").loc["s2", "breaks"]
     assert results.breaking_size(t, 100, "cem") == "s2"
+
+
+def _write_eval(root, run_id, planner, seed, ok):
+    import json
+    d = root / f"{run_id}__{planner}__e{seed}"
+    d.mkdir(parents=True)
+    (d / "summary.json").write_text(json.dumps({"run_id": run_id, "planner": planner, "eval_seed": seed}))
+    pd.DataFrame({"episode": range(1, len(ok) + 1), "success_evaluator": ok, "block_only_success": ok,
+                  "failure_type": ["success" if o else "far" for o in ok]}).to_csv(d / "episodes.csv", index=False)
+
+
+def test_x2_control_is_its_own_cell(tmp_path):
+    _write_eval(tmp_path, "s1_d100_t0", "cem", 42, [True] * 10)
+    _write_eval(tmp_path, "s1_d100_t0_x2", "cem", 42, [False] * 10)
+    eps = results.load_episodes(tmp_path)
+    assert set(eps["size"]) == {"s1", "s1_x2"}
+    assert eps[eps["size"] == "s1"]["success_evaluator"].all()
+
+
+def test_incomplete_cell_is_flagged_not_nan():
+    results.N_BOOT = 200
+    eps = fake("s4", 0.8)
+    eps = eps[~((eps["train_seed"] == 2) & (eps["start_id"] == "s0"))]   # one missing start state
+    row = results.cell_table(eps).iloc[0]
+    assert not row["complete"] and not np.isnan(row["success_%"])
