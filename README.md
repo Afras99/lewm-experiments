@@ -1,7 +1,7 @@
 # lewm-experiments
 
 How small can LeWorldModel be before planning on Push-T breaks, and which failure type appears first?
-(Vizuara RL-CV bootcamp, Problem 3, Option 2. Mentor: Dr. Sreedath Panat.)
+(Vizuara RL-CV bootcamp, Problem 3, Option 2.)
 
 Upstream: [lucas-maes/le-wm](https://github.com/lucas-maes/le-wm) pinned at `8edfeb3`, checked out into
 `third_party/` by `scripts/setup.sh`. The harness imports upstream's model, loss, data pipeline and
@@ -10,7 +10,7 @@ evaluator and changes only what the plan needs.
 **Read these three:**
 
 - [results/RESULTS.md](results/RESULTS.md): everything measured so far, on one page.
-- [AGENTS.md](AGENTS.md): the plan agreed with the mentor (sizes, data, steps, seeds, planners, success, statistics), names, and how to run.
+- [AGENTS.md](AGENTS.md): the fixed plan (sizes, data, steps, seeds, planners, success, statistics), names, and how to run.
 - [DEVIATIONS.md](DEVIATIONS.md): every difference from upstream le-wm, and why.
 
 ## Layout

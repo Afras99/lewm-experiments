@@ -12,7 +12,7 @@ Every difference from upstream le-wm, with its reason, is listed in [DEVIATIONS.
 
 Everything measured goes on one page, [results/RESULTS.md](results/RESULTS.md); the append-only run log is [results/EXPERIMENTS.md](results/EXPERIMENTS.md). Keep this file for rules, DEVIATIONS.md for differences from upstream, RESULTS.md for numbers: do not repeat the same facts in other places.
 
-## Fixed rules (agreed with the mentor; do not change them)
+## Fixed rules
 
 - **Sizes** (`configs/model/`), latent fixed at 192 in all sizes:
   S4 18,034,478 (released) · S3 6,815,150 · S2 3,285,870 · S1 1,113,646. `python scripts/lewm.py count` must say OK for all four.
@@ -26,7 +26,7 @@ Everything measured goes on one page, [results/RESULTS.md](results/RESULTS.md); 
 - **Statistics, fixed before any result (no peeking)**: per cell, mean over 3 train seeds with a 95% bootstrap interval resampling train seeds and start states together; comparisons with S4 are paired on start states. Planning **breaks** at the largest size more than 10 points below S4 at the same data fraction and planner, with the interval of the difference excluding zero. Do not add seeds, episodes, or change thresholds after looking at results.
 - **Failure-type thresholds** (`lewm_harness/failures.py: RULES`) are **locked since 16 Dec 2026** (as at commit `91fdec0`): checked on the released checkpoint (seeds 42, 43, 44) against the seed-42 hand labels (results/RESULTS.md, section 4). They do not change.
 - **Controls**: S4 reproduction must land near 86.7% before other runs count; rate-matched CEM separates search from model; one S1 run with 2x steps checks undertraining.
-- **S4 runs from the mentor's team** count only if they are evaluated with this harness: put their `weights_final.pt` + `config.json` under `$STABLEWM_HOME/checkpoints/s4_d100_t0/` (etc.) and run `lewm.py eval`, so start states, planners and logging are identical.
+- **S4 runs trained elsewhere** count only if they are evaluated with this harness: put their `weights_final.pt` + `config.json` under `$STABLEWM_HOME/checkpoints/s4_d100_t0/` (etc.) and run `lewm.py eval`, so start states, planners and logging are identical.
 - **First real-data check**: `notebooks/02_verify.ipynb` (counts, released ckpt ≈ 134/127/129 on seeds 42/43/44 (results/RESULTS.md), rate-matched CEM, hand-label check, disconnect/resume, timing).
 
 ## Names
@@ -64,7 +64,7 @@ python -m pytest -q tests        # CPU only, no data needed
 - Change behaviour through `configs/` first; keep `lewm_harness/` thin over upstream code.
 - Run `pytest` and `lewm.py count` after any change to models, planners, failures or statistics.
 - Log every training session, evaluation and decision in `results/EXPERIMENTS.md` (the CLI does this automatically; use `note` for decisions).
-- Keep `notebooks/LeWorldModel_PushT_Colab.ipynb` as it is: it is the reported baseline and the mentor links to it.
+- Keep `notebooks/LeWorldModel_PushT_Colab.ipynb` as it is: it is the reported baseline.
 
 ## Don't
 

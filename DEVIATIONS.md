@@ -4,7 +4,7 @@ Rule: follow upstream [le-wm](https://github.com/lucas-maes/le-wm) at `8edfeb3` 
 `config/train/data/pusht.yaml`, `config/eval/pusht.yaml`, `train.py`, `eval.py`) wherever possible.
 Every difference is listed here with its reason. A difference is one of:
 
-- **Plan**: required by the method the mentor approved (10 and 14 December 2026).
+- **Plan**: required by the study plan (fixed 10 and 14 December 2026).
 - **Infra**: needed to run on Colab (disconnects, Drive, RAM). Does not change what is trained.
 - **Speed**: makes the same computation faster. Same samples, same gradients.
 - **Repro**: added so runs can be repeated and checked.
@@ -26,13 +26,13 @@ the upstream README describes and the released dataset provides).
 | What | Upstream | Here | Kind | Why |
 |---|---|---|---|---|
 | Model sizes | S4 only | S1, S2, S3 + S4 (`configs/model/`), latent 192 in all | Plan | The research question: where planning breaks as the model shrinks. |
-| Training length | `max_epochs: 100` | `max_steps: 139,380` (10 epochs of the 100% data), same for 25% runs, `max_epochs: -1` | Plan | The paper trains Push-T for 10 epochs; the mentor asked for a fixed step count so 100% and 25% runs get the same number of updates. Steps only, because a `max_epochs` cap ended a resumed run early (1056 of 1070 steps in a CPU test). |
-| Train/val split | random 90/10 split of *clips* with the train seed | one 90/10 split of *episodes*, seed 2026, saved in `configs/split/pusht_split.json` | Plan | The mentor asked for the same validation episodes for both fractions and every seed. A clip split puts neighbouring clips of one episode on both sides and changes with the seed. |
+| Training length | `max_epochs: 100` | `max_steps: 139,380` (10 epochs of the 100% data), same for 25% runs, `max_epochs: -1` | Plan | The paper trains Push-T for 10 epochs; a fixed step count gives 100% and 25% runs the same number of updates. Steps only, because a `max_epochs` cap ended a resumed run early (1056 of 1070 steps in a CPU test). |
+| Train/val split | random 90/10 split of *clips* with the train seed | one 90/10 split of *episodes*, seed 2026, saved in `configs/split/pusht_split.json` | Plan | The same validation episodes are used for both fractions and every seed. A clip split puts neighbouring clips of one episode on both sides and changes with the seed. |
 | Data fraction | all | 100% and 25% of training episodes (4,204 episodes, by episode) | Plan | Second axis of the study. 25% of 16,817 training episodes, not the 5,000 first estimated from 20,000. |
 | Train seed | 3072 | 0, 1, 2 | Plan | Three training seeds per cell. |
 | Seeding | seeds only the shuffle generator | `pl.seed_everything(seed)` before the model is built | Repro | Upstream's weight init and SIGReg projections were unseeded: two runs with the same seed started from different weights. Changes nothing else. |
 | Deterministic kernels | off | `deterministic: warn` (cuDNN/cuBLAS deterministic) | Repro | Asked for reproducible seeds. Can be slightly slower on GPU; GPU results still vary slightly between runs (seen in evaluation). Remove if it costs too much time. |
-| Checkpoints | `weights_epoch_N.pt` every epoch | `last.ckpt` every 500 steps + `epoch_end.ckpt` every epoch (latest only, with optimizer state), on Drive; `weights_final.pt` at the end | Infra | Resume after a Colab disconnect, losing at most 500 steps; the mentor asked for a checkpoint to Drive every epoch. Per-epoch weights are off only to stay under ~1 GB of Drive. |
+| Checkpoints | `weights_epoch_N.pt` every epoch | `last.ckpt` every 500 steps + `epoch_end.ckpt` every epoch (latest only, with optimizer state), on Drive; `weights_final.pt` at the end | Infra | Resume after a Colab disconnect, losing at most 500 steps; plus a checkpoint on Drive every epoch. Per-epoch weights are off only to stay under ~1 GB of Drive. |
 | Resume | not supported | automatic from the newer checkpoint | Infra | Full runs are longer than a Colab session. Resumed runs keep the exact step count, but the shuffle order restarts, so they are not bit-identical to uninterrupted runs. |
 | Workers / prefetch | 6 / 3 | 6 / 3 when the machine allows, else fewer workers / prefetch 2 | Infra | Free Colab (2 CPUs, 12 GB) was OOM-killed at 6 x 3. Only changes how fast batches arrive, never which batches. |
 | Pixel reads | reads all 20 frames of a clip, keeps every 5th | reads only those 4 frames (`train.strided_reads`) | Speed | Most of each training step was spent waiting for data. Same frames, same values; `train.py` compares it with upstream's read on 16 real clips before every run and stops if anything differs. |
