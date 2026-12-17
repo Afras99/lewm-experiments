@@ -1,0 +1,31 @@
+{
+  "eval_id": "released__cem_rate_matched__e44",
+  "run_id": "released",
+  "planner": "cem_rate_matched",
+  "eval_seed": 44,
+  "tag": "",
+  "checkpoint": "pusht/lewm",
+  "episodes": 150,
+  "success_rate": 79.33333333333333,
+  "block_only_success_rate": 94.0,
+  "failure_types": {
+    "pusher_only": 15,
+    "pushed_away": 6,
+    "near_miss": 5,
+    "stall": 4,
+    "wrong_angle": 1
+  },
+  "state_vs_evaluator_mismatches": 0,
+  "seconds": 293.8,
+  "upstream_commit": "8edfeb336732b5f3ce7b8b210d0ba370a09e2cac",
+  "planner_config": {
+    "_target_": "lewm_harness.planners.RateMatchedCEMSolver",
+    "batch_size": 1,
+    "num_samples": 300,
+    "var_scale": 1.0,
+    "n_steps": 30,
+    "topk": 30,
+    "device": "cuda",
+    "seed": 44
+  }
+}

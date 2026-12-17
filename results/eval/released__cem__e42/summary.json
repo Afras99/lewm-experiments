@@ -1,0 +1,32 @@
+{
+  "eval_id": "released__cem__e42",
+  "run_id": "released",
+  "planner": "cem",
+  "eval_seed": 42,
+  "tag": "",
+  "checkpoint": "pusht/lewm",
+  "episodes": 150,
+  "success_rate": 89.33333333333333,
+  "block_only_success_rate": 95.33333333333334,
+  "failure_types": {
+    "pusher_only": 7,
+    "pushed_away": 3,
+    "near_miss": 3,
+    "barely_moves": 1,
+    "stall": 1,
+    "wrong_angle": 1
+  },
+  "state_vs_evaluator_mismatches": 0,
+  "seconds": 268.0,
+  "upstream_commit": "8edfeb336732b5f3ce7b8b210d0ba370a09e2cac",
+  "planner_config": {
+    "_target_": "stable_worldmodel.solver.CEMSolver",
+    "batch_size": 1,
+    "num_samples": 300,
+    "var_scale": 1.0,
+    "n_steps": 30,
+    "topk": 30,
+    "device": "cuda",
+    "seed": 42
+  }
+}
