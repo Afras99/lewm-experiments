@@ -23,7 +23,9 @@ from pathlib import Path
 from omegaconf import OmegaConf, open_dict
 
 from . import data as hdata
+from . import store
 from . import timing as htiming
+from .log import _commit
 from .runs import CONFIGS, REPO, Run, grid, lewm_root, upstream_dir
 
 
@@ -327,6 +329,7 @@ def train(run: Run, overrides: list[str] | None = None, max_steps_override: int 
         "strided_reads": strided, "frames_file": frames_file,
         "gpu": torch.cuda.get_device_name() if torch.cuda.is_available() else "cpu",
         "n_params": sum(p.numel() for p in world_model.parameters()),
+        "harness_commit": _commit(), "torch": torch.__version__, "machine": store.machine(),
     }
     (run_dir / "train_info.json").write_text(json.dumps(info, indent=2))
     OmegaConf.save(cfg, run_dir / "train_config.yaml")

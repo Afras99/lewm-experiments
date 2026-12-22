@@ -6,7 +6,7 @@ Guide for coding agents (Claude Code, Codex, Cursor, ...) and people working in 
 
 Research question (Vizuara RL-CV bootcamp, Problem 3, Option 2): **as LeWorldModel shrinks, where does planning on Push-T break, and which failure type appears first?** Full draft due 1 Feb 2027, then CoRL 2027.
 
-Upstream: [lucas-maes/le-wm](https://github.com/lucas-maes/le-wm) pinned at `8edfeb336732b5f3ce7b8b210d0ba370a09e2cac` (in `configs/grid.yaml`), checked out by `scripts/setup.sh` into `third_party/le-wm` (not committed). Released checkpoint: `quentinll/lewm-pusht`. Package pins: `requirements.txt`.
+Upstream: [lucas-maes/le-wm](https://github.com/lucas-maes/le-wm) pinned at `8edfeb336732b5f3ce7b8b210d0ba370a09e2cac` (in `configs/grid.yaml`), checked out by `scripts/setup.sh` into `third_party/le-wm` (not committed). Released checkpoint: `quentinll/lewm-pusht`. Package pins: `requirements.lock` (every package, exact), made from `requirements.txt`.
 
 Every difference from upstream le-wm, with its reason, is listed in [DEVIATIONS.md](DEVIATIONS.md). Follow upstream wherever possible; add a row there for any new difference.
 
@@ -19,6 +19,7 @@ Everything measured goes on one page, [results/RESULTS.md](results/RESULTS.md); 
   S1's encoder needs `intermediate_size: 384` set explicitly (`vit_hf` otherwise keeps 768 and S1 becomes 1.34M).
 - **Data**: 100% and 25% of training episodes. One split, drawn once **by episode** with `subset_seed` and saved in `configs/split/pusht_split.json` (`lewm.py split`): 10% of episodes are validation episodes, held out of every run, so both fractions (and every size and seed) validate on the same episodes; the 25% subset is 25% of the remaining training episodes and is shared by every size and seed. Never redraw it; training checks the file against the dataset.
 - **Training length**: a fixed number of gradient steps, `train.max_steps` in `configs/grid.yaml` = 10 epochs on the 100% training clips; 25% runs get exactly the same number (≈ 40 epochs). Do not train to convergence or early-stop per run.
+- **Same machine type and code for every run**: all S1-S3 runs train on one GPU type, from one commit and `requirements.lock`; `train_info.json` records GPU, torch and commit. GPU types differ slightly in rounding, so a mix would add noise between cells.
 - **Seeds**: train seeds 0, 1, 2; eval seeds 42, 43 with 150 episodes each (300 start states per model and planner).
 - **Planners**: released CEM (300 samples, top 30, 30 iterations, horizon 5) and rate-matched CEM (one action per 5-step block, held; everything else identical).
 - **Start states** are drawn exactly as upstream `eval.py` does, so every model sees the same starts for a given eval seed. Do not change the sampling code in `lewm_harness/evaluate.py`.
@@ -37,7 +38,25 @@ Everything measured goes on one page, [results/RESULTS.md](results/RESULTS.md); 
 
 ## How to run
 
-Colab: `notebooks/01_runner.ipynb` (setup cell, one `TASK` line, save cell). Anywhere else:
+Colab: `notebooks/01_runner.ipynb` (setup cell, one `TASK` line, save cell).
+
+RunPod: `scripts/pod.sh`, one command from an empty pod to a running job (details at the top of the file):
+
+```
+git clone https://github.com/Afras99/lewm-experiments /workspace/lewm-experiments && cd /workspace/lewm-experiments
+bash scripts/pod.sh time <label>                # 300-step timing, no real training
+bash scripts/pod.sh train s1_d100_t0 [more]     # these runs, one after the other, in the background
+bash scripts/pod.sh log                         # follow it
+```
+
+Pod: about 150 GB volume disk at `/workspace`, CUDA 13.0 or newer, `HF_TOKEN` as a RunPod secret and
+`LEWM_STORE=<hf user>/<private bucket>` as a variable. Parallel training = several pods with different run ids.
+The store (`lewm_harness/store.py`) holds the fast dataset copy, one resume checkpoint per unfinished run (copied
+every 10 min), final weights and logs, so a pod can be deleted at any time and a new one continues the run. A run
+that another live pod is training is refused. On Colab or a laptop, `lewm.py collect` brings weights, logs and
+timings back.
+
+Anywhere else:
 
 ```
 LEWM_ROOT=... STABLEWM_HOME=$LEWM_ROOT/swm LOCAL_DATASET_DIR=... bash scripts/setup.sh
@@ -49,6 +68,7 @@ python scripts/lewm.py train s1_d100_t0 [--max-steps 300]
 python scripts/lewm.py train --next --sizes s1 s2
 python scripts/lewm.py eval released | eval <run_id> | eval --missing
 python scripts/lewm.py tables
+python scripts/lewm.py collect                       # from the shared store: weights, logs, timings
 python scripts/lewm.py note "..."
 python -m pytest -q tests        # CPU only, no data needed
 ```
@@ -57,6 +77,7 @@ python -m pytest -q tests        # CPU only, no data needed
 
 - In git: code, configs (incl. `configs/split/pusht_split.json`), `results/eval/<eval_id>/{episodes.csv,summary.json}`, `results/timing/`, `results/tables/`, `results/RESULTS.md`, `results/EXPERIMENTS.md`.
 - Outside git under `$LEWM_ROOT` (Drive / RunPod volume): `swm/checkpoints/<run_id>/weights_final.pt`, `runs/<run_id>/` (resume files `lightning/last.ckpt` every 500 steps and `lightning/epoch_end.ckpt` every epoch, latest only, both deleted when the run finishes; configs), `eval/<eval_id>/states.npz`. Keep Drive use under ~1 GB: no per-epoch weights, no videos unless needed.
+- Shared store, a private Hugging Face bucket (`LEWM_STORE`): the same run folders and weights for pods, plus the fast dataset copy (37 GB; free private storage is 100 GB).
 - The dataset (13 GB download, 46 GB unpacked) is used from local disk (`LOCAL_DATASET_DIR`), never in git. `lewm.py fetch` takes it from a copy on Drive (`DRIVE_DATASET_DIR`, the owner's choice; outside the 1 GB study budget) if present, else the official Hugging Face download.
 
 ## Do
