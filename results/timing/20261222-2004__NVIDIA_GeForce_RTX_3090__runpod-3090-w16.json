@@ -1,0 +1,102 @@
+{
+  "when_utc": "20261222-2004",
+  "label": "runpod-3090-w16",
+  "machine": {
+    "gpu": "NVIDIA GeForce RTX 3090",
+    "gpu_vram_gb": 23.6,
+    "gpu_compute_capability": "8.6",
+    "cpus": 31,
+    "ram_gb": 116.4,
+    "local_disk_gb": 161,
+    "torch": "2.14.1+cu130",
+    "python": "3.10.22",
+    "colab": false
+  },
+  "runs": [
+    {
+      "run_id": "s1_d100_t0__timing",
+      "size": "s1",
+      "fraction": 100,
+      "gpu": "NVIDIA GeForce RTX 3090",
+      "precision": "bf16-mixed",
+      "num_workers": 16,
+      "sec_per_step": 0.27375076498304096,
+      "data_wait_sec_per_step": 0.209,
+      "compute_sec_per_step": 0.0648,
+      "data_wait_share": 0.763,
+      "timed_steps": 280,
+      "setup_seconds": 3.0,
+      "full_run_max_steps": 139380,
+      "projected_full_run_hours": 10.6,
+      "n_params": 1113646,
+      "steps_per_epoch": 13938,
+      "n_episodes_used": 16817,
+      "n_val_episodes": 1868,
+      "steps": 300
+    },
+    {
+      "run_id": "s2_d100_t0__timing",
+      "size": "s2",
+      "fraction": 100,
+      "gpu": "NVIDIA GeForce RTX 3090",
+      "precision": "bf16-mixed",
+      "num_workers": 16,
+      "sec_per_step": 0.3110519911561693,
+      "data_wait_sec_per_step": 0.2189,
+      "compute_sec_per_step": 0.0922,
+      "data_wait_share": 0.704,
+      "timed_steps": 280,
+      "setup_seconds": 3.0,
+      "full_run_max_steps": 139380,
+      "projected_full_run_hours": 12.04,
+      "n_params": 3285870,
+      "steps_per_epoch": 13938,
+      "n_episodes_used": 16817,
+      "n_val_episodes": 1868,
+      "steps": 300
+    },
+    {
+      "run_id": "s3_d100_t0__timing",
+      "size": "s3",
+      "fraction": 100,
+      "gpu": "NVIDIA GeForce RTX 3090",
+      "precision": "bf16-mixed",
+      "num_workers": 16,
+      "sec_per_step": 0.2851542719772884,
+      "data_wait_sec_per_step": 0.1278,
+      "compute_sec_per_step": 0.1574,
+      "data_wait_share": 0.448,
+      "timed_steps": 280,
+      "setup_seconds": 2.7,
+      "full_run_max_steps": 139380,
+      "projected_full_run_hours": 11.04,
+      "n_params": 6815150,
+      "steps_per_epoch": 13938,
+      "n_episodes_used": 16817,
+      "n_val_episodes": 1868,
+      "steps": 300
+    }
+  ],
+  "projection": {
+    "max_steps": 139380,
+    "runs_per_size": {
+      "s1": 8,
+      "s2": 6,
+      "s3": 6
+    },
+    "hours_per_full_run": {
+      "s1": 10.6,
+      "s2": 12.0,
+      "s3": 11.0
+    },
+    "grid_hours_by_size": {
+      "s1": 84.8,
+      "s2": 72.3,
+      "s3": 66.2
+    },
+    "grid_hours_total": 223.3,
+    "colab_units_per_hour": null,
+    "colab_units_total": null,
+    "note": "training only; evaluation and dataset download/setup not included"
+  }
+}

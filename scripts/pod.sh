@@ -17,6 +17,7 @@ W=${WORKDIR:-/workspace}
 export LEWM_ROOT=${LEWM_ROOT:-$W/lewm} LOCAL_DATASET_DIR=${LOCAL_DATASET_DIR:-$W/lewm_data} LEWM_VENV=${LEWM_VENV:-$W/lewm_venv}
 export STABLEWM_HOME=$LEWM_ROOT/swm LEWM_LOG=$LEWM_ROOT/log.md UV_CACHE_DIR=${UV_CACHE_DIR:-$W/.uv_cache}
 export SDL_VIDEODRIVER=dummy MUJOCO_GL=egl PATH="$HOME/.local/bin:$PATH"
+export HF_HUB_ENABLE_HF_TRANSFER=0   # RunPod images set it to 1, which needs a package we do not install
 mkdir -p "$STABLEWM_HOME" "$LOCAL_DATASET_DIR"
 JOB=$LEWM_ROOT/job.log
 PY=$LEWM_VENV/bin/python
