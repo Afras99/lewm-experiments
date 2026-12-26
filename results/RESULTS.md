@@ -14,6 +14,7 @@ the code writes automatically (when, which run, which code version).
 | Step count | 17 Dec | 139,380 steps for both 100% and 25% data (10 epochs of 100%) | [1](#1-data-split-and-training-length) |
 | 25% subset with seed | 17 Dec | 4,204 episodes, seed 2026; 1,868 validation episodes held out | [1](#1-data-split-and-training-length) |
 | GPU, 300-step timing | 17 Dec | NVIDIA L4: S1 / S2 / S3 = 0.39 / 0.35 / 0.38 s/step at 100% data; all S1-S3 runs ≈ 273 GPU h (469 h before the speed fixes) | [2](#2-timing-300-training-steps-on-an-nvidia-l4) |
+| RunPod GPU, 300-step timing | 23 Dec | RTX 3090: S1 / S2 / S3 = 0.29 / 0.28 / 0.30 s/step at 100% data; all S1-S3 runs ≈ 222 GPU h | [2](#runpod-rtx-3090-22-dec) |
 | Released model, rate-matched CEM | 20 Dec | Success 86.7% with CEM, 83.8% rate-matched (seeds 42/43/44, 450 starts each) | [3](#3-released-checkpoint-released-cem-vs-rate-matched-cem) |
 | Failure rules vs seed-42 labels | 20 Dec | Locked, no tuning; 16/16 agree on episodes that failed in both runs | [4](#4-failure-rules-locked) |
 | S1-S3 training (18 runs + S1 2x control) | 21 Dec - 3 Jan | Not started | [5](#5-size-study-results) |
@@ -72,6 +73,28 @@ Raw files: Dec 16 [timing/20261216-1001__L4__pro_l4.json](timing/20261216-1001__
 (the notebook's printed report; its JSON was lost when the Colab runtime reset); 11-worker test
 [timing/w11_s1_d100_train_done.json](timing/w11_s1_d100_train_done.json). The middle round (4-frame
 reads only) was read from each run's `train_done.json` before the reset.
+
+### RunPod RTX 3090 (22 Dec)
+
+RunPod Secure Cloud, RTX 3090 (24 GB), 32 vCPUs, 125 GB RAM as listed, $0.52/h with a 150 GB disk.
+Same 300 steps, batch 128, bf16, packages from `requirements.lock`, code at `c50af22`. Seconds per step:
+
+| Run | 6 workers | Data wait | Hours per full run | 16 workers |
+|---|---:|---:|---:|---:|
+| S1 100% | **0.294** | 80% | 11.4 | 0.274 |
+| S1 25% | **0.289** | 80% | 11.2 | |
+| S2 100% | **0.279** | 69% | 10.8 | 0.311 |
+| S2 25% | **0.275** | 66% | 10.6 | |
+| S3 100% | **0.298** | 51% | 11.5 | 0.285 |
+| S3 25% | **0.283** | 48% | 11.0 | |
+
+All S1-S3 runs: 90.4 + 64.3 + 67.5 = **222.2 GPU hours**, before validation and evaluation. 16
+workers gave no consistent gain, so runs keep upstream's 6. The 16-worker test changed only
+`num_workers` in `configs/grid.yaml`, hence `-dirty` in the log.
+
+Raw files: [6 workers](timing/20261222-1958__NVIDIA_GeForce_RTX_3090__runpod-3090.json),
+[16 workers](timing/20261222-2004__NVIDIA_GeForce_RTX_3090__runpod-3090-w16.json),
+[timing/timing.csv](timing/timing.csv).
 
 ## 3. Released checkpoint: released CEM vs rate-matched CEM
 

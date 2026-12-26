@@ -22,9 +22,10 @@ configs/
   model/lewm_s{1..4}.yaml   the four sizes (latent 192)
   planner/                  released CEM and rate-matched CEM
 lewm_harness/               runs, sizes, data split, training, planners, evaluation, failures, results,
-                            timing, fast data reads (fastio, rechunk), dataset download (assets), log
+                            timing, fast data reads (fastio, rechunk), dataset download (assets), shared store, log
 scripts/lewm.py             the one entry point (fetch, rechunk, count, split, time, train, eval, tables, status, note)
-scripts/setup.sh            pin le-wm, build the venv
+scripts/setup.sh            pin le-wm, build the venv from requirements.lock
+scripts/pod.sh              RunPod: one command from an empty pod to a timing or training job
 notebooks/01_runner.ipynb   Colab: Setup cell, one TASK line, Save cell
 notebooks/02_verify.ipynb   one-off checks on real data
 notebooks/LeWorldModel_PushT_Colab.ipynb   the original released-checkpoint baseline (unchanged)

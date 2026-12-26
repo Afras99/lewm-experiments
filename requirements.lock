@@ -1,0 +1,736 @@
+# Every package at an exact version, for Python 3.10 on Linux: what the 16-17 Dec 2026 Colab L4 results used.
+# Made from requirements.txt with (do not edit by hand):
+#   uv pip compile requirements.txt --python-version 3.10 --python-platform x86_64-manylinux_2_28 --exclude-newer 2026-12-16T12:00:00Z
+absl-py==2.5.1
+    # via
+    #   dm-control
+    #   dm-env
+    #   dm-tree
+    #   labmaze
+    #   mujoco
+    #   optax
+    #   orbax-checkpoint
+aiofiles==25.1.0
+    # via orbax-checkpoint
+aiohappyeyeballs==2.7.1
+    # via aiohttp
+aiohttp==3.14.5
+    # via fsspec
+aiosignal==1.4.0
+    # via aiohttp
+ale-py==0.12.1
+    # via
+    #   gymnasium
+    #   stable-worldmodel
+annotated-doc==0.0.6
+    # via typer
+annotated-types==0.8.0
+    # via pydantic
+antlr4-python3-runtime==4.9.3
+    # via
+    #   hydra-core
+    #   omegaconf
+anyio==4.16.0
+    # via
+    #   cwevals
+    #   httpx
+array-api-compat==1.16.0
+    # via gymnasium
+async-timeout==5.0.1
+    # via aiohttp
+attrs==26.1.0
+    # via
+    #   aiohttp
+    #   cattrs
+    #   dm-tree
+    #   requests-cache
+box2d==2.3.10
+    # via gymnasium
+cattrs==26.2.1
+    # via requests-cache
+certifi==2026.11.20
+    # via
+    #   httpcore
+    #   httpx
+    #   requests
+cffi==2.1.1
+    # via pymunk
+charset-normalizer==3.5.3
+    # via requests
+click==8.5.1
+    # via wandb
+cloudpickle==3.1.3
+    # via
+    #   gymnasium
+    #   joblib
+    #   stable-baselines3
+    #   submitit
+contourpy==1.3.2
+    # via matplotlib
+craftax==1.7.0
+    # via stable-worldmodel
+cuda-bindings==13.4.4
+    # via torch
+cuda-pathfinder==1.8.3
+    # via cuda-bindings
+cuda-toolkit==13.0.3.0
+    # via torch
+cwevals==0.0.1b3
+    # via wandb
+cycler==0.12.1
+    # via matplotlib
+datasets==4.0.0
+    # via stable-pretraining
+decorator==5.3.2
+    # via moviepy
+decord==0.6.0
+    # via stable-worldmodel
+deprecation==2.1.0
+    # via lancedb
+dill==0.3.8
+    # via
+    #   datasets
+    #   multiprocess
+distro==1.9.0
+    # via cwevals
+dm-control==1.0.50
+    # via ogbench
+dm-env==2.0
+    # via dm-control
+dm-tree==0.1.10
+    # via dm-control
+einops==0.8.2
+    # via stable-worldmodel
+etils==1.13.0
+    # via
+    #   mujoco
+    #   orbax-checkpoint
+exceptiongroup==1.3.2
+    # via
+    #   anyio
+    #   cattrs
+    #   pytest
+farama-notifications==0.0.6
+    # via gymnasium
+filelock==4.1.0
+    # via
+    #   datasets
+    #   huggingface-hub
+    #   torch
+    #   transformers
+flax==0.10.7
+    # via
+    #   craftax
+    #   gymnasium
+fonttools==4.65.0
+    # via matplotlib
+frozenlist==1.8.0
+    # via
+    #   aiohttp
+    #   aiosignal
+fsspec==2025.3.0
+    # via
+    #   datasets
+    #   etils
+    #   huggingface-hub
+    #   lightning
+    #   pytorch-lightning
+    #   torch
+glfw==2.11.1
+    # via
+    #   dm-control
+    #   mujoco
+gymnasium==1.4.0
+    # via
+    #   gymnasium-robotics
+    #   minari
+    #   minigrid
+    #   ogbench
+    #   pettingzoo
+    #   stable-baselines3
+    #   stable-worldmodel
+gymnasium-robotics==1.4.2
+    # via stable-worldmodel
+h11==0.16.0
+    # via httpcore
+h5py==3.16.0
+    # via
+    #   hdf5plugin
+    #   minari
+    #   stable-worldmodel
+hdf5plugin==7.1.0
+    # via
+    #   -r /home/user/lewm-experiments/requirements.txt
+    #   stable-worldmodel
+hf-xet==1.8.2
+    # via huggingface-hub
+httpcore==1.0.9
+    # via httpx
+httpx==0.29.0
+    # via cwevals
+huggingface-hub==0.36.2
+    # via
+    #   -r /home/user/lewm-experiments/requirements.txt
+    #   datasets
+    #   timm
+    #   tokenizers
+    #   transformers
+humanize==4.16.0
+    # via orbax-checkpoint
+hydra-core==1.3.8
+    # via
+    #   hydra-submitit-launcher
+    #   stable-pretraining
+    #   stable-worldmodel
+hydra-submitit-launcher==1.2.0
+    # via
+    #   stable-pretraining
+    #   stable-worldmodel
+idna==3.22
+    # via
+    #   anyio
+    #   httpx
+    #   requests
+    #   url-normalize
+    #   yarl
+imageio==2.38.0
+    # via
+    #   craftax
+    #   gymnasium
+    #   gymnasium-robotics
+    #   moviepy
+    #   stable-worldmodel
+imageio-ffmpeg==0.8.2
+    # via
+    #   imageio
+    #   moviepy
+importlib-resources==7.1.0
+    # via etils
+iniconfig==2.3.1
+    # via pytest
+jax==0.6.2
+    # via
+    #   craftax
+    #   flax
+    #   gymnasium
+    #   optax
+    #   orbax-checkpoint
+jaxlib==0.6.2
+    # via
+    #   gymnasium
+    #   jax
+    #   optax
+jinja2==3.1.6
+    # via
+    #   gymnasium-robotics
+    #   torch
+joblib==1.6.0
+    # via scikit-learn
+kiwisolver==1.5.1
+    # via matplotlib
+labmaze==1.0.6
+    # via dm-control
+lance-namespace==0.13.0
+    # via
+    #   lancedb
+    #   pylance
+lance-namespace-urllib3-client==0.13.0
+    # via lance-namespace
+lancedb==0.41.0
+    # via stable-worldmodel
+lightning==2.6.6
+    # via stable-pretraining
+lightning-utilities==0.15.3
+    # via
+    #   lightning
+    #   pytorch-lightning
+    #   torchmetrics
+loguru==0.8.0
+    # via
+    #   richuru
+    #   stable-pretraining
+    #   stable-worldmodel
+lxml==6.2.1
+    # via dm-control
+markdown-it-py==4.3.0
+    # via rich
+markupsafe==3.0.4
+    # via jinja2
+matplotlib==3.10.9
+    # via
+    #   gymnasium
+    #   seaborn
+    #   stable-pretraining
+mdurl==0.1.2
+    # via markdown-it-py
+minari==0.5.3
+    # via stable-pretraining
+minigrid==3.1.0
+    # via stable-worldmodel
+ml-dtypes==0.7.0
+    # via
+    #   jax
+    #   jaxlib
+    #   tensorstore
+moviepy==2.2.1
+    # via gymnasium
+mpmath==1.3.0
+    # via sympy
+msgpack==1.2.4
+    # via
+    #   flax
+    #   orbax-checkpoint
+mujoco==3.17.0
+    # via
+    #   dm-control
+    #   gymnasium
+    #   gymnasium-robotics
+    #   ogbench
+multidict==7.1.0
+    # via
+    #   aiohttp
+    #   yarl
+multiprocess==0.70.16
+    # via datasets
+networkx==3.4.2
+    # via torch
+numpy==2.2.6
+    # via
+    #   ale-py
+    #   contourpy
+    #   craftax
+    #   datasets
+    #   decord
+    #   dm-control
+    #   dm-env
+    #   dm-tree
+    #   gymnasium
+    #   gymnasium-robotics
+    #   h5py
+    #   imageio
+    #   jax
+    #   jaxlib
+    #   labmaze
+    #   lancedb
+    #   matplotlib
+    #   minari
+    #   minigrid
+    #   ml-dtypes
+    #   moviepy
+    #   mujoco
+    #   opencv-python
+    #   opencv-python-headless
+    #   optax
+    #   orbax-checkpoint
+    #   pandas
+    #   pettingzoo
+    #   scikit-learn
+    #   scipy
+    #   seaborn
+    #   shapely
+    #   stable-baselines3
+    #   stable-worldmodel
+    #   tensorstore
+    #   torchmetrics
+    #   torchvision
+    #   transformers
+    #   treescope
+nvidia-cublas==13.1.1.3
+    # via
+    #   cuda-toolkit
+    #   nvidia-cudnn-cu13
+    #   nvidia-cusolver
+nvidia-cuda-cupti==13.0.85
+    # via cuda-toolkit
+nvidia-cuda-nvrtc==13.0.88
+    # via
+    #   cuda-toolkit
+    #   nvidia-cublas
+nvidia-cuda-runtime==13.0.96
+    # via cuda-toolkit
+nvidia-cudnn-cu13==9.24.0.43
+    # via torch
+nvidia-cufft==12.0.0.61
+    # via cuda-toolkit
+nvidia-cufile==1.15.1.6
+    # via cuda-toolkit
+nvidia-curand==10.4.0.35
+    # via cuda-toolkit
+nvidia-cusolver==12.0.4.66
+    # via cuda-toolkit
+nvidia-cusparse==12.6.3.3
+    # via
+    #   cuda-toolkit
+    #   nvidia-cusolver
+nvidia-cusparselt-cu13==0.8.1
+    # via torch
+nvidia-nccl-cu13==2.30.7
+    # via torch
+nvidia-nvjitlink==13.5.79
+    # via
+    #   cuda-toolkit
+    #   nvidia-cufft
+    #   nvidia-cusolver
+    #   nvidia-cusparse
+nvidia-nvshmem-cu13==3.4.5
+    # via torch
+nvidia-nvtx==13.0.85
+    # via cuda-toolkit
+ogbench==1.2.2
+    # via stable-worldmodel
+omegaconf==2.3.1
+    # via
+    #   hydra-core
+    #   stable-pretraining
+opencv-python==5.1.0.95
+    # via gymnasium
+opencv-python-headless==5.1.0.95
+    # via
+    #   stable-pretraining
+    #   stable-worldmodel
+opentelemetry-api==1.46.1
+    # via
+    #   opentelemetry-sdk
+    #   opentelemetry-semantic-conventions
+    #   wandb
+opentelemetry-exporter-otlp-proto-common==1.46.1
+    # via wandb
+opentelemetry-proto==1.46.1
+    # via opentelemetry-exporter-otlp-proto-common
+opentelemetry-sdk==1.46.1
+    # via wandb
+opentelemetry-semantic-conventions==0.67b1
+    # via opentelemetry-sdk
+opt-einsum==3.4.0
+    # via
+    #   jax
+    #   stable-pretraining
+optax==0.2.9
+    # via flax
+orbax-checkpoint==0.11.39
+    # via flax
+overrides==7.7.0
+    # via lancedb
+packaging==26.4
+    # via
+    #   datasets
+    #   deprecation
+    #   gymnasium
+    #   gymnasium-robotics
+    #   huggingface-hub
+    #   hydra-core
+    #   lancedb
+    #   lightning
+    #   lightning-utilities
+    #   matplotlib
+    #   minari
+    #   pytest
+    #   pytorch-lightning
+    #   torchmetrics
+    #   transformers
+    #   wandb
+pandas==2.3.3
+    # via
+    #   -r /home/user/lewm-experiments/requirements.txt
+    #   datasets
+    #   seaborn
+    #   stable-pretraining
+pettingzoo==1.27.0
+    # via gymnasium-robotics
+pillow==11.3.0
+    # via
+    #   imageio
+    #   matplotlib
+    #   moviepy
+    #   stable-pretraining
+    #   stable-worldmodel
+    #   torchvision
+platformdirs==4.12.4
+    # via
+    #   requests-cache
+    #   wandb
+pluggy==1.7.0
+    # via pytest
+prettytable==3.18.0
+    # via stable-pretraining
+proglog==0.1.12
+    # via moviepy
+propcache==0.5.4
+    # via
+    #   aiohttp
+    #   yarl
+protobuf==7.37.0
+    # via
+    #   dm-control
+    #   opentelemetry-proto
+    #   orbax-checkpoint
+    #   wandb
+psutil==7.2.2
+    # via
+    #   imageio
+    #   orbax-checkpoint
+pyarrow==20.0.0
+    # via
+    #   -r /home/user/lewm-experiments/requirements.txt
+    #   datasets
+    #   lancedb
+    #   pylance
+    #   stable-pretraining
+    #   stable-worldmodel
+pycparser==3.11
+    # via cffi
+pydantic==2.14.4
+    # via
+    #   cwevals
+    #   lance-namespace-urllib3-client
+    #   lancedb
+    #   typer
+    #   wandb
+pydantic-core==2.50.5
+    # via pydantic
+pygame==2.6.1
+    # via stable-worldmodel
+pygame-ce==2.5.8
+    # via
+    #   craftax
+    #   gymnasium
+    #   minigrid
+pygments==2.21.0
+    # via
+    #   pytest
+    #   rich
+pylance==15.0.0
+    # via
+    #   stable-pretraining
+    #   stable-worldmodel
+pymunk==7.4.0
+    # via stable-worldmodel
+pyopengl==4.0.0
+    # via
+    #   dm-control
+    #   mujoco
+pyparsing==3.3.4
+    # via
+    #   dm-control
+    #   matplotlib
+pytest==9.2.0
+    # via -r /home/user/lewm-experiments/requirements.txt
+python-dateutil==3.0.0
+    # via
+    #   lance-namespace-urllib3-client
+    #   matplotlib
+    #   pandas
+python-dotenv==1.2.4
+    # via moviepy
+pytorch-lightning==2.6.6
+    # via lightning
+pytz==2026.6
+    # via pandas
+pyyaml==6.0.5
+    # via
+    #   -r /home/user/lewm-experiments/requirements.txt
+    #   datasets
+    #   flax
+    #   huggingface-hub
+    #   lightning
+    #   omegaconf
+    #   orbax-checkpoint
+    #   pytorch-lightning
+    #   timm
+    #   transformers
+    #   wandb
+regex==2026.9.29
+    # via transformers
+requests==2.34.2
+    # via
+    #   datasets
+    #   dm-control
+    #   huggingface-hub
+    #   requests-cache
+    #   transformers
+    #   wandb
+requests-cache==1.3.3
+    # via stable-pretraining
+rich==15.0.0
+    # via
+    #   flax
+    #   richuru
+    #   stable-pretraining
+    #   stable-worldmodel
+    #   typer
+richuru==0.1.1
+    # via stable-pretraining
+safetensors==0.8.0
+    # via
+    #   timm
+    #   transformers
+scikit-learn==1.7.2
+    # via stable-pretraining
+scipy==1.15.3
+    # via
+    #   dm-control
+    #   jax
+    #   jaxlib
+    #   scikit-learn
+seaborn==0.13.2
+    # via gymnasium
+setuptools==84.2.1
+    # via
+    #   dm-control
+    #   gymnasium-robotics
+    #   labmaze
+    #   torch
+shapely==2.1.2
+    # via stable-worldmodel
+shellingham==1.5.4
+    # via typer
+simplejson==4.3.0
+    # via orbax-checkpoint
+six==1.17.0
+    # via python-dateutil
+sniffio==1.3.1
+    # via cwevals
+stable-baselines3==2.9.2
+    # via stable-worldmodel
+stable-pretraining==0.1.7
+    # via
+    #   -r /home/user/lewm-experiments/requirements.txt
+    #   stable-worldmodel
+stable-worldmodel==0.1.1
+    # via -r /home/user/lewm-experiments/requirements.txt
+submitit==1.5.4
+    # via
+    #   hydra-submitit-launcher
+    #   stable-pretraining
+sympy==1.14.0
+    # via torch
+tabulate==0.10.0
+    # via
+    #   -r /home/user/lewm-experiments/requirements.txt
+    #   stable-pretraining
+    #   stable-worldmodel
+tensorstore==0.1.78
+    # via
+    #   flax
+    #   orbax-checkpoint
+threadpoolctl==3.8.0
+    # via scikit-learn
+timm==1.0.32
+    # via stable-pretraining
+tokenizers==0.22.2
+    # via transformers
+tomli==2.5.0
+    # via pytest
+torch==2.14.1
+    # via
+    #   gymnasium
+    #   lightning
+    #   pytorch-lightning
+    #   stable-baselines3
+    #   stable-pretraining
+    #   stable-worldmodel
+    #   timm
+    #   torchmetrics
+    #   torchvision
+torchmetrics==1.9.0
+    # via
+    #   lightning
+    #   pytorch-lightning
+    #   stable-pretraining
+torchvision==0.29.2
+    # via
+    #   stable-pretraining
+    #   stable-worldmodel
+    #   timm
+tqdm==4.70.2
+    # via
+    #   datasets
+    #   dm-control
+    #   huggingface-hub
+    #   lancedb
+    #   lightning
+    #   proglog
+    #   pytorch-lightning
+    #   stable-worldmodel
+    #   transformers
+transformers==4.57.6
+    # via
+    #   -r /home/user/lewm-experiments/requirements.txt
+    #   stable-pretraining
+    #   stable-worldmodel
+treescope==0.1.11
+    # via flax
+triton==3.8.0
+    # via torch
+typer==0.29.1
+    # via
+    #   minari
+    #   stable-pretraining
+    #   stable-worldmodel
+typing-extensions==4.16.0
+    # via
+    #   aiohttp
+    #   aiosignal
+    #   ale-py
+    #   anyio
+    #   cattrs
+    #   cwevals
+    #   etils
+    #   exceptiongroup
+    #   flax
+    #   gymnasium
+    #   huggingface-hub
+    #   lance-namespace-urllib3-client
+    #   lightning
+    #   lightning-utilities
+    #   minari
+    #   multidict
+    #   opentelemetry-api
+    #   opentelemetry-sdk
+    #   opentelemetry-semantic-conventions
+    #   orbax-checkpoint
+    #   pettingzoo
+    #   pydantic
+    #   pydantic-core
+    #   pytorch-lightning
+    #   submitit
+    #   torch
+    #   typing-inspection
+    #   wandb
+typing-inspection==0.4.5
+    # via pydantic
+tzdata==2026.6
+    # via
+    #   pandas
+    #   python-dateutil
+url-normalize==3.0.1
+    # via requests-cache
+urllib3==2.8.1
+    # via
+    #   lance-namespace-urllib3-client
+    #   requests
+    #   requests-cache
+uvloop==0.24.0
+    # via orbax-checkpoint
+wandb==0.31.3
+    # via
+    #   stable-pretraining
+    #   stable-worldmodel
+wcwidth==0.9.6
+    # via prettytable
+websockets==16.1.1
+    # via mujoco
+wrapt==2.5.2
+    # via dm-tree
+xxhash==4.1.0
+    # via
+    #   datasets
+    #   wandb
+yarl==1.25.1
+    # via aiohttp
+zipp==4.1.2
+    # via etils
+zstandard==0.25.0
+    # via
+    #   -r /home/user/lewm-experiments/requirements.txt
+    #   stable-pretraining

@@ -28,6 +28,7 @@ if os.environ.get("MPLBACKEND", "").startswith("module://"):
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from lewm_harness import store  # noqa: E402
 from lewm_harness.log import log  # noqa: E402
 from lewm_harness.runs import Eval, Run, all_evals, all_runs, eval_tag, grid  # noqa: E402
 
@@ -79,7 +80,14 @@ def cmd_train(a):
     if a.steps_mult != 1:
         run = Run(run.size, run.fraction, run.seed, a.steps_mult)
     print(f"Training {run.id}", flush=True)
-    run_dir = train(run, overrides=a.override, max_steps_override=a.max_steps, tag=a.tag)
+    if a.max_steps or a.tag:    # test runs stay on this machine
+        run_dir = train(run, overrides=a.override, max_steps_override=a.max_steps, tag=a.tag)
+    else:
+        with store.session(run):
+            if run_finished(run):
+                print(f"{run.id} is already finished.", flush=True)
+                return
+            run_dir = train(run, overrides=a.override)
     done = json.loads((run_dir / "train_done.json").read_text())
     extra = (f", {done['sec_per_step']:.3f} s/step, full run ~{done['projected_full_run_hours']} h on {done['gpu']}"
              if done.get("sec_per_step") else "")
@@ -125,9 +133,29 @@ def cmd_fetch(a):
 
 def cmd_rechunk(a):
     import os
-    from lewm_harness.rechunk import rechunk
+    from lewm_harness.rechunk import frames_path, rechunk
     data_dir = Path(os.environ.get("LOCAL_DATASET_DIR") or os.environ["STABLEWM_HOME"]) / "datasets"
-    rechunk(data_dir / grid()["train"]["dataset"])
+    src = data_dir / grid()["train"]["dataset"]
+    made_here = not store.pull_frames(frames_path(src))
+    rechunk(src)        # verifies the copy if it is already there
+    if made_here:
+        store.push_frames(frames_path(src))
+
+
+def cmd_collect(a):
+    if not store.bucket():
+        sys.exit("Set LEWM_STORE=<hf user>/<bucket> (and HF_TOKEN) first.")
+    store.collect()
+
+
+def cmd_check_store(a):
+    if store.bucket():
+        store.check()
+
+
+def cmd_push_logs(a):
+    if store.bucket():
+        store.push_logs()
 
 
 def cmd_split(a):
@@ -223,6 +251,9 @@ def main():
     e.add_argument("--device", default="cuda")
     e.set_defaults(f=cmd_eval)
     sub.add_parser("rechunk", help="once per machine: lossless copy of the dataset with one image per chunk (faster training reads)").set_defaults(f=cmd_rechunk)
+    sub.add_parser("collect", help="bring finished weights, logs and timings from the shared store (LEWM_STORE)").set_defaults(f=cmd_collect)
+    sub.add_parser("check-store", help="test writing to and reading from the shared store").set_defaults(f=cmd_check_store)
+    sub.add_parser("push-logs", help="copy this machine's log and timings to the shared store").set_defaults(f=cmd_push_logs)
     sub.add_parser("split", help="draw the fixed split (val episodes, 25%% subset) and set max_steps").set_defaults(f=cmd_split)
     tm = sub.add_parser("time", help="time N training steps per size and fraction, write results/timing/")
     tm.add_argument("--sizes", nargs="+", default=["s1", "s2", "s3"])

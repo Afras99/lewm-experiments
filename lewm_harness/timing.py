@@ -29,6 +29,21 @@ WARMUP_STEPS = 20
 COLAB_UNITS_PER_HOUR = {"T4": 1.19, "L4": 1.71, "A100": 5.40, "A100-80GB": 7.52, "H100": 18.0}
 
 
+def container_limits(root: Path = Path("/sys/fs/cgroup")) -> tuple[int | None, float | None]:
+    """(CPUs, RAM in GB) this container may use. A RunPod pod sees the whole host's CPUs and RAM."""
+    cpus = ram = None
+    try:
+        quota, period = (root / "cpu.max").read_text().split()
+        cpus = None if quota == "max" else max(1, round(int(quota) / int(period)))
+    except (OSError, ValueError):
+        pass
+    try:
+        ram = round(int((root / "memory.max").read_text()) / 1024 ** 3, 1)
+    except (OSError, ValueError):   # "max" = no limit
+        pass
+    return cpus, ram
+
+
 def machine_info() -> dict:
     import torch
     cpus = len(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else os.cpu_count()
@@ -39,6 +54,9 @@ def machine_info() -> dict:
                 ram_gb = round(int(line.split()[1]) / 1024 ** 2, 1)
     except OSError:
         pass
+    max_cpus, max_ram = container_limits()
+    cpus = min(cpus, max_cpus or cpus)
+    ram_gb = min(ram_gb or max_ram, max_ram) if max_ram else ram_gb
     gpu, vram_gb, cap = "cpu", None, None
     if torch.cuda.is_available():
         p = torch.cuda.get_device_properties(0)
@@ -167,6 +185,12 @@ def write(machine: dict, rows: list[dict], projection: dict, label: str) -> Path
     out = TIMING_DIR / f"{name}.json"
     out.write_text(json.dumps({"when_utc": stamp, "label": label, "machine": machine,
                                "runs": rows, "projection": projection}, indent=2) + "\n")
+    append_csv(json.loads(out.read_text()))
+    return out
+
+
+def append_csv(session: dict) -> None:
+    """One row per run of a timing session (the contents of its JSON) in timing.csv."""
     cols = ["when_utc", "label", "gpu", "cpus", "ram_gb", "run_id", "size", "fraction", "steps",
             "sec_per_step", "data_wait_sec_per_step", "compute_sec_per_step", "data_wait_share",
             "setup_seconds", "precision", "num_workers", "projected_full_run_hours"]
@@ -176,10 +200,9 @@ def write(machine: dict, rows: list[dict], projection: dict, label: str) -> Path
         w = csv.DictWriter(f, fieldnames=cols, extrasaction="ignore")
         if new:
             w.writeheader()
-        for r in rows:
-            w.writerow({**r, "when_utc": stamp, "label": label, "cpus": machine["cpus"],
-                        "ram_gb": machine["ram_gb"]})
-    return out
+        for r in session["runs"]:
+            w.writerow({**r, "when_utc": session["when_utc"], "label": session["label"],
+                        "cpus": session["machine"]["cpus"], "ram_gb": session["machine"]["ram_gb"]})
 
 
 def report(machine: dict, rows: list[dict], projection: dict) -> str:

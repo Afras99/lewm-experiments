@@ -25,10 +25,12 @@ HEADER = (
 
 def _commit() -> str:
     try:
-        # -dirty marks results produced with uncommitted harness changes
-        return subprocess.run(["git", "-C", str(REPO), "describe", "--always", "--dirty", "--abbrev=7",
-                               "--exclude", "*"],
-                              capture_output=True, text=True, check=True).stdout.strip()
+        # -dirty marks results produced with uncommitted harness changes. Files under results/ do
+        # not count: every logged line and evaluation changes them without changing the code.
+        git = lambda *a: subprocess.run(["git", "-C", str(REPO), *a], capture_output=True, text=True,
+                                        check=True).stdout.strip()
+        changed = git("status", "--porcelain", "--untracked-files=no", "--", ".", ":!results")
+        return git("rev-parse", "--short=7", "HEAD") + ("-dirty" if changed else "")
     except Exception:
         return "-"
 
@@ -49,3 +51,15 @@ def log(kind: str, id_: str, result: str, where: str = "") -> None:
     clean = lambda s: str(s).replace("|", "/").replace("\n", " ")
     with LOG.open("a") as f:
         f.write(f"| {when} | {kind} | {clean(id_)} | {clean(result)} | {clean(where)} | {_commit_link()} |\n")
+
+
+def merge_lines(files: list[Path]) -> int:
+    """Append the entries of other machines' logs that are not here yet, oldest first."""
+    have = set(LOG.read_text().splitlines()) if LOG.exists() else set()
+    new = {ln for f in files for ln in Path(f).read_text().splitlines() if ln.startswith("| 20")} - have
+    if new:
+        if not LOG.exists():
+            LOG.write_text(HEADER)
+        with LOG.open("a") as f:
+            f.write("".join(ln + "\n" for ln in sorted(new)))
+    return len(new)
