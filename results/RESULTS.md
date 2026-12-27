@@ -6,7 +6,7 @@ later `tables/`). Other files: the plan is [AGENTS.md](../AGENTS.md), difference
 le-wm are [DEVIATIONS.md](../DEVIATIONS.md), and [EXPERIMENTS.md](EXPERIMENTS.md) is the run log
 the code writes automatically (when, which run, which code version).
 
-## Summary (17 December 2026)
+## Summary (27 December 2026)
 
 | Item | Due | Result in one line | Details |
 |---|---|---|---|
@@ -17,7 +17,8 @@ the code writes automatically (when, which run, which code version).
 | RunPod GPU, 300-step timing | 23 Dec | RTX 3090: S1 / S2 / S3 = 0.29 / 0.28 / 0.30 s/step at 100% data; all S1-S3 runs ≈ 222 GPU h | [2](#runpod-rtx-3090-22-dec) |
 | Released model, rate-matched CEM | 20 Dec | Success 86.7% with CEM, 83.8% rate-matched (seeds 42/43/44, 450 starts each) | [3](#3-released-checkpoint-released-cem-vs-rate-matched-cem) |
 | Failure rules vs seed-42 labels | 20 Dec | Locked, no tuning; 16/16 agree on episodes that failed in both runs | [4](#4-failure-rules-locked) |
-| S1-S3 training (18 runs + S1 2x control) | 21 Dec - 3 Jan | Not started | [5](#5-size-study-results) |
+| S4, 300-step timing | 28 Dec | RunPod L4: 0.69 s/step at 100% data, 0.67 at 25%; ≈ 26-27 h per run before validation | [2](#s4-on-a-runpod-l4-27-dec) |
+| S1-S3 training (18 runs + S1 2x control) | 21 Dec - 3 Jan | Training seed 0 done: 6 of 18 runs trained and evaluated. Seeds 1, 2 and the S1 2x control not started | [5](#5-size-study-results) |
 
 ## 1. Data split and training length
 
@@ -96,6 +97,17 @@ Raw files: [6 workers](timing/20261222-1958__NVIDIA_GeForce_RTX_3090__runpod-309
 [16 workers](timing/20261222-2004__NVIDIA_GeForce_RTX_3090__runpod-3090-w16.json),
 [timing/timing.csv](timing/timing.csv).
 
+### S4 on a RunPod L4 (27 Dec)
+
+RunPod Secure Cloud, L4 (24 GB), $0.71/h with a 150 GB disk. 300 steps, batch 128, bf16, 6 workers, code at `20b7a81`.
+
+| Run | Seconds per step | Data wait | Hours per full run |
+|---|---:|---:|---:|
+| S4 100% | **0.692** | 1% | 26.8 |
+| S4 25% | **0.667** | 1% | 25.8 |
+
+Hours are before validation. Raw file: [timing](timing/20261227-0933__L4__runpod-l4-s4.json).
+
 ## 3. Released checkpoint: released CEM vs rate-matched CEM
 
 150 paired start states per seed (same dataset episode and start step for both planners). The
@@ -151,6 +163,55 @@ that produced them, using `lewm_harness/failures.py` at commit 91fdec0).
 
 ## 5. Size study results
 
-Not started. When runs finish, `lewm.py tables` writes the full tables (every cell, intervals,
-failure types) to [tables/](tables/); this section keeps only the headline table and the "breaks"
-verdict, and links to them.
+**In progress: training seed 0 only.** One training seed is not a result. There are no intervals and
+no "breaks" verdict until all three seeds are in.
+
+Successes out of 300 (eval seeds 42 and 43, 150 starts each, the same starts for every model):
+
+| Run | CEM official | CEM block-only | Rate-matched official | Rate-matched block-only |
+|---|---:|---:|---:|---:|
+| `s1_d100_t0` | 72 | 193 | 46 | 187 |
+| `s2_d100_t0` | 244 | 280 | 235 | 275 |
+| `s3_d100_t0` | 277 | 290 | 254 | 286 |
+| `s4_d100_t0` | 281 | 291 | 270 | 283 |
+| `s4_d100_t1` | 282 | 292 | 275 | 292 |
+| `s1_d025_t0` | 42 | 192 | 35 | 172 |
+| `s2_d025_t0` | 215 | 264 | 201 | 263 |
+| `s3_d025_t0` | 250 | 280 | 244 | 276 |
+| `s4_d025_t0` | 267 | 286 | 255 | 285 |
+
+Failures by type, CEM:
+
+| Run | Pusher only | Wrong angle | Near miss | Pushed away | Barely moves | Stall | Far |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `s1_d100_t0` | 73 | 15 | 3 | 54 | 25 | 42 | 16 |
+| `s2_d100_t0` | 23 | 3 | 11 | 10 | 1 | 7 | 1 |
+| `s3_d100_t0` | 6 | 5 | 2 | 6 | 0 | 3 | 1 |
+| `s4_d100_t0` | 7 | 2 | 2 | 4 | 0 | 3 | 1 |
+| `s4_d100_t1` | 8 | 0 | 6 | 2 | 0 | 2 | 0 |
+| `s1_d025_t0` | 93 | 23 | 0 | 51 | 25 | 49 | 17 |
+| `s2_d025_t0` | 30 | 4 | 12 | 15 | 5 | 12 | 7 |
+| `s3_d025_t0` | 12 | 4 | 10 | 10 | 1 | 9 | 4 |
+| `s4_d025_t0` | 10 | 2 | 6 | 8 | 1 | 4 | 2 |
+
+Failures by type, rate-matched CEM:
+
+| Run | Pusher only | Wrong angle | Near miss | Pushed away | Barely moves | Stall | Far |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `s1_d100_t0` | 85 | 22 | 1 | 58 | 25 | 50 | 13 |
+| `s2_d100_t0` | 22 | 1 | 17 | 11 | 0 | 10 | 4 |
+| `s3_d100_t0` | 18 | 2 | 11 | 6 | 2 | 7 | 0 |
+| `s4_d100_t0` | 10 | 2 | 4 | 6 | 1 | 3 | 4 |
+| `s4_d100_t1` | 12 | 0 | 4 | 5 | 1 | 3 | 0 |
+| `s1_d025_t0` | 72 | 19 | 0 | 70 | 35 | 49 | 20 |
+| `s2_d025_t0` | 38 | 3 | 11 | 16 | 3 | 15 | 13 |
+| `s3_d025_t0` | 16 | 4 | 8 | 12 | 2 | 8 | 6 |
+| `s4_d025_t0` | 20 | 1 | 2 | 12 | 1 | 7 | 2 |
+
+All six S1-S3 runs trained and were evaluated on NVIDIA L4 (RunPod), code at `20b7a81`. Hours per run, with
+validation: S1 8.1 / 12.2, S2 9.7 / 13.9, S3 15.5 / 18.1 (100% / 25% data). The S4 runs were trained and
+evaluated by Sreedath's team (`s4_d100_t0` on an H100, the other two on A100s).
+
+Raw files: [eval/](eval/), one folder per run, planner and eval seed. When all seeds are in,
+`lewm.py tables` writes the full tables (every cell, intervals, failure types) to [tables/](tables/);
+this section then keeps only the headline table and the "breaks" verdict, and links to them.
