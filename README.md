@@ -33,5 +33,6 @@ results/                    RESULTS.md, EXPERIMENTS.md (log), eval/, timing/, re
 tests/                      CPU tests (python -m pytest -q tests)
 ```
 
-Checkpoints and per-step states live outside git under `$LEWM_ROOT` (Drive on Colab); the dataset
+Checkpoints and per-step states live outside git under `$LEWM_ROOT` (Drive on Colab) and, for RunPod
+runs, in a private Hugging Face bucket; the dataset
 lives on the runtime's local disk. See AGENTS.md, "Where things go".

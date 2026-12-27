@@ -210,7 +210,11 @@ Failures by type, rate-matched CEM:
 
 All six S1-S3 runs trained and were evaluated on NVIDIA L4 (RunPod), code at `20b7a81`. Hours per run, with
 validation: S1 8.1 / 12.2, S2 9.7 / 13.9, S3 15.5 / 18.1 (100% / 25% data). The S4 runs were trained and
-evaluated by Sreedath's team (`s4_d100_t0` on an H100, the other two on A100s).
+evaluated by Sreedath's team (`s4_d100_t0` on an H100, the other two on A100s), code at `d6ff03f`.
+
+Where the 300 start states come from: upstream's evaluator draws them from the whole dataset, so 33 are from
+validation episodes (14 for eval seed 42, 19 for 43) and 267 from training episodes. The 25% runs trained on
+64 of those 267; the 100% runs trained on all of them.
 
 Raw files: [eval/](eval/), one folder per run, planner and eval seed. When all seeds are in,
 `lewm.py tables` writes the full tables (every cell, intervals, failure types) to [tables/](tables/);
