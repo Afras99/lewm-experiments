@@ -1,0 +1,75 @@
+{
+  "when_utc": "20261227-0933",
+  "label": "runpod-l4-s4",
+  "machine": {
+    "gpu": "NVIDIA L4",
+    "gpu_vram_gb": 22.0,
+    "gpu_compute_capability": "8.9",
+    "cpus": 128,
+    "ram_gb": 503.5,
+    "local_disk_gb": 161,
+    "torch": "2.14.1+cu130",
+    "python": "3.10.22",
+    "colab": false
+  },
+  "runs": [
+    {
+      "run_id": "s4_d100_t0__timing",
+      "size": "s4",
+      "fraction": 100,
+      "gpu": "NVIDIA L4",
+      "precision": "bf16-mixed",
+      "num_workers": 6,
+      "sec_per_step": 0.6918601223400661,
+      "data_wait_sec_per_step": 0.0056,
+      "compute_sec_per_step": 0.6862,
+      "data_wait_share": 0.008,
+      "timed_steps": 280,
+      "setup_seconds": 3.2,
+      "full_run_max_steps": 139380,
+      "projected_full_run_hours": 26.79,
+      "n_params": 18034478,
+      "steps_per_epoch": 13938,
+      "n_episodes_used": 16817,
+      "n_val_episodes": 1868,
+      "steps": 300
+    },
+    {
+      "run_id": "s4_d025_t0__timing",
+      "size": "s4",
+      "fraction": 25,
+      "gpu": "NVIDIA L4",
+      "precision": "bf16-mixed",
+      "num_workers": 6,
+      "sec_per_step": 0.6672023509229933,
+      "data_wait_sec_per_step": 0.0055,
+      "compute_sec_per_step": 0.6617,
+      "data_wait_share": 0.008,
+      "timed_steps": 280,
+      "setup_seconds": 3.3,
+      "full_run_max_steps": 139380,
+      "projected_full_run_hours": 25.83,
+      "n_params": 18034478,
+      "steps_per_epoch": 3499,
+      "n_episodes_used": 4204,
+      "n_val_episodes": 1868,
+      "steps": 300
+    }
+  ],
+  "projection": {
+    "max_steps": 139380,
+    "runs_per_size": {
+      "s4": 6
+    },
+    "hours_per_full_run": {
+      "s4": 26.3
+    },
+    "grid_hours_by_size": {
+      "s4": 157.9
+    },
+    "grid_hours_total": 157.9,
+    "colab_units_per_hour": 1.71,
+    "colab_units_total": 270,
+    "note": "training only; evaluation and dataset download/setup not included"
+  }
+}
