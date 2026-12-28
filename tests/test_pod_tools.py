@@ -32,7 +32,17 @@ def test_progress_uses_the_last_run_of_a_log():
     p = _load("progress").progress
     text = _log("s4_d025_t1", 139380, 9, 13900) + _log("s1_d100_t1", 139380, 0, 100)
     assert p(text).startswith("s1_d100_t1: step 100 of")
-    assert p("setting up") == "no run has started in this log"
+    assert p("setting up") == "no run has started in this log, errors 0"
+
+
+def test_progress_after_a_crash_a_resume_and_the_end():
+    p = _load("progress").progress
+    assert p("setup\nTraceback (most recent call last):\n") == "no run has started in this log, errors 1"
+    text = _log("s2_d100_t0", 139380, 5, 50)
+    # Lightning does not restart the epoch timer after a resume inside an epoch, so the speed prints as 0.0
+    resumed = p(text.replace("5.0 it/s", "0.0 it/s"))
+    assert "step 69,740 of 139,380" in resumed and "time left is shown from the next epoch" in resumed
+    assert p(text + "JOB DONE: train s2_d100_t0\n") == "s2_d100_t0: finished (139,380 steps), errors 0"
 
 
 @pytest.mark.parametrize("run_id", ["s4_d025_t1", "s2_d100_t0_x2"])
@@ -62,3 +72,9 @@ def test_recheck_accepts_a_complete_run_and_names_what_is_wrong(run_id, tmp_path
     assert m.recheck(run, tmp_path) == ["weights: NaN or infinite values", f"{run_id}__cem__e43: missing"]
     (tmp_path / "runs" / "train_done.json").write_text(json.dumps({**done, "global_step": 69_690}))
     assert m.recheck(run, tmp_path)[0] == f"training: 69,690 steps, expected {steps:,}"
+
+
+def test_recheck_reports_a_run_that_is_not_in_the_store(tmp_path):
+    bad = _load("recheck").recheck(Run.parse("s1_d100_t1"), tmp_path)
+    assert bad[:3] == ["training: train_done.json missing", "weights: config.json missing", "weights: weights_final.pt missing"]
+    assert len(bad) == 7        # and the four evaluations

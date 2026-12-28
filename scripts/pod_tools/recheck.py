@@ -43,6 +43,9 @@ def check_training(folder: Path, run: Run) -> list[str]:
 
 def check_weights(folder: Path, run: Run) -> list[str]:
     import torch
+    missing = [f for f in ("config.json", "weights_final.pt") if not (folder / f).exists()]
+    if missing:
+        return [f"weights: {f} missing" for f in missing]
     json.loads((folder / "config.json").read_text())
     w = torch.load(folder / "weights_final.pt", map_location="cpu", weights_only=False)
     tensors = [v for v in (w if isinstance(w, dict) else w.state_dict()).values() if torch.is_tensor(v)]
