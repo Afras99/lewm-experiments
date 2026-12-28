@@ -19,20 +19,20 @@ Everything measured goes on one page, [results/RESULTS.md](results/RESULTS.md); 
   S1's encoder needs `intermediate_size: 384` set explicitly (`vit_hf` otherwise keeps 768 and S1 becomes 1.34M).
 - **Data**: 100% and 25% of training episodes. One split, drawn once **by episode** with `subset_seed` and saved in `configs/split/pusht_split.json` (`lewm.py split`): 10% of episodes are validation episodes, held out of every run, so both fractions (and every size and seed) validate on the same episodes; the 25% subset is 25% of the remaining training episodes and is shared by every size and seed. Never redraw it; training checks the file against the dataset.
 - **Training length**: a fixed number of gradient steps, `train.max_steps` in `configs/grid.yaml` = 10 epochs on the 100% training clips; 25% runs get exactly the same number (≈ 40 epochs). Do not train to convergence or early-stop per run.
-- **One GPU type per training seed, one code version**: all six runs of a seed (S1, S2, S3 at 100% and 25% data) train on one GPU type; the type may differ between seeds. GPU types differ slightly in rounding, so within a seed a mix could be mistaken for an effect of size or data. Finish each run on the GPU type it started on: resume does not check the GPU, so to restart a run on another type, first delete its folder under `runs/` in the store. The S1 run with 2x steps uses the same type as the S1 100% run of that seed. Every run uses one commit and `requirements.lock`. The GPU of each run is noted in `results/EXPERIMENTS.md`, because `train_info.json` is rewritten at every resume. The rule cannot cover S4: the team's S4 runs used an H100 and A100s.
+- **One GPU type per training seed, one code version**: all six runs of a seed (S1, S2, S3 at 100% and 25% data) train on one GPU type; the type may differ between seeds. GPU types differ slightly in rounding, so within a seed a mix could be mistaken for an effect of size or data. Finish each run on the GPU type it started on: resume does not check the GPU, so to restart a run on another type, first delete its folder under `runs/` in the store. The 2x-steps controls (`s1_d100_t0_x2`, `s2_d100_t0_x2`) use the same type as the 100% run of that size and seed. Every run uses one commit, `20b7a81` (seed 0's; keep the branch `runpod-setup`, which holds it), and `requirements.lock`. The GPU of each run is noted in `results/EXPERIMENTS.md`, because `train_info.json` is rewritten at every resume. The rule cannot cover S4: the team's S4 runs used an H100 and A100s.
 - **Seeds**: train seeds 0, 1, 2; eval seeds 42, 43 with 150 episodes each (300 start states per model and planner).
 - **Planners**: released CEM (300 samples, top 30, 30 iterations, horizon 5) and rate-matched CEM (one action per 5-step block, held; everything else identical).
 - **Start states** are drawn exactly as upstream `eval.py` does, so every model sees the same starts for a given eval seed. Do not change the sampling code in `lewm_harness/evaluate.py`.
 - **Official success**: at any step within 50, `||[pusher xy, block xy] - goal||` < 20 (one distance over the stacked 4-vector) **and** block angle error < 20°. Block-only success drops the pusher.
 - **Statistics, fixed before any result (no peeking)**: per cell, mean over 3 train seeds with a 95% bootstrap interval resampling train seeds and start states together; comparisons with S4 are paired on start states. Planning **breaks** at the largest size more than 10 points below S4 at the same data fraction and planner, with the interval of the difference excluding zero. Do not add seeds, episodes, or change thresholds after looking at results.
 - **Failure-type thresholds** (`lewm_harness/failures.py: RULES`) are **locked since 16 Dec 2026** (as at commit `91fdec0`): checked on the released checkpoint (seeds 42, 43, 44) against the seed-42 hand labels (results/RESULTS.md, section 4). They do not change.
-- **Controls**: the S4 reference is our own trained S4 runs at the same data fraction, not the released checkpoint, which only checks that the harness reproduces known results; rate-matched CEM separates search from model; one S1 run with 2x steps checks undertraining.
+- **Controls**: the S4 reference is our own trained S4 runs at the same data fraction, not the released checkpoint, which only checks that the harness reproduces known results; rate-matched CEM separates search from model; one S1 run with 2x steps checks undertraining; one S2 run with 2x steps (`s2_d100_t0_x2`, added after seed 0) checks whether S2's gap to S4 comes from step count, read as written in `results/EXPERIMENTS.md` before it started. 2x runs are outside the "breaks" rule; evaluate them by name (`eval --missing` skips them).
 - **S4 runs trained elsewhere** count only if they are evaluated with this harness: put their `weights_final.pt` + `config.json` under `$STABLEWM_HOME/checkpoints/s4_d100_t0/` (etc.) and run `lewm.py eval`, so start states, planners and logging are identical.
 - **First real-data check**: `notebooks/02_verify.ipynb` (counts, released ckpt ≈ 134/127/129 on seeds 42/43/44 (results/RESULTS.md), rate-matched CEM, hand-label check, disconnect/resume, timing).
 
 ## Names
 
-- Run: `s1_d025_t0` = size S1, 25% data, train seed 0. Training-length control: `s1_d100_t0_x2` (twice the steps, `--steps-mult 2`). Timing and test runs: `<run>__timing`, `<run>__<tag>`; short or test evals: `<eval_id>__n3` (auto when `--episodes` is below the plan) or `<eval_id>__<tag>`. None of them count: `tables` skips them.
+- Run: `s1_d025_t0` = size S1, 25% data, train seed 0. Training-length controls: `s1_d100_t0_x2`, `s2_d100_t0_x2` (twice the steps, `--steps-mult 2`). Timing and test runs: `<run>__timing`, `<run>__<tag>`; short or test evals: `<eval_id>__n3` (auto when `--episodes` is below the plan) or `<eval_id>__<tag>`. None of them count: `tables` skips them.
 - Eval: `s1_d025_t0__cem_rate_matched__e42`. `released` = the released checkpoint.
 - Episode n of an eval = `env_{n-1}.mp4` in videos (1-based episodes everywhere).
 
@@ -55,6 +55,10 @@ The store (`lewm_harness/store.py`) holds the fast dataset copy, one resume chec
 every 10 min), final weights and logs, so a pod can be deleted at any time and a new one continues the run. A run
 that another live pod is training is refused. On Colab or a laptop, `lewm.py collect` brings weights, logs and
 timings back.
+
+The pod keeps the run commit checked out, so take newer helpers from main without switching:
+`git fetch origin main && git show origin/main:scripts/pod_tools/progress.py > /workspace/progress.py` (steps done and left,
+also for 2x runs). `scripts/pod_tools/recheck.py <run_id> ...`, run from a checkout of main, rechecks finished runs from the store.
 
 Anywhere else:
 

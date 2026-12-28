@@ -18,7 +18,7 @@ the code writes automatically (when, which run, which code version).
 | Released model, rate-matched CEM | 20 Dec | Success 86.7% with CEM, 83.8% rate-matched (seeds 42/43/44, 450 starts each) | [3](#3-released-checkpoint-released-cem-vs-rate-matched-cem) |
 | Failure rules vs seed-42 labels | 20 Dec | Locked, no tuning; 16/16 agree on episodes that failed in both runs | [4](#4-failure-rules-locked) |
 | S4, 300-step timing | 28 Dec | RunPod L4: 0.69 s/step at 100% data, 0.67 at 25%; ≈ 26-27 h per run before validation | [2](#s4-on-a-runpod-l4-27-dec) |
-| S1-S3 training (18 runs + S1 2x control) | 21 Dec - 3 Jan | Training seed 0 done: 6 of 18 runs trained and evaluated. Seeds 1, 2 and the S1 2x control not started | [5](#5-size-study-results) |
+| S1-S3 training (18 runs + S1 and S2 2x controls) | 21 Dec - 3 Jan | Training seed 0 done: 6 of 18 runs trained and evaluated. Seeds 1, 2 and the 2x controls not started | [5](#5-size-study-results) |
 
 ## 1. Data split and training length
 
@@ -217,5 +217,5 @@ validation episodes (14 for eval seed 42, 19 for 43) and 267 from training episo
 64 of those 267; the 100% runs trained on all of them.
 
 Raw files: [eval/](eval/), one folder per run, planner and eval seed. When all seeds are in,
-`lewm.py tables` writes the full tables (every cell, intervals, failure types) to [tables/](tables/);
+`lewm.py tables` writes the full tables (every cell, intervals, failure types, success by start state) to [tables/](tables/);
 this section then keeps only the headline table and the "breaks" verdict, and links to them.

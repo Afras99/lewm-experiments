@@ -26,6 +26,7 @@ lewm_harness/               runs, sizes, data split, training, planners, evaluat
 scripts/lewm.py             the one entry point (fetch, rechunk, count, split, time, train, eval, tables, status, note)
 scripts/setup.sh            pin le-wm, build the venv from requirements.lock
 scripts/pod.sh              RunPod: one command from an empty pod to a timing or training job
+scripts/pod_tools/          progress of a running job; recheck of finished runs from the shared store
 notebooks/01_runner.ipynb   Colab: Setup cell, one TASK line, Save cell
 notebooks/02_verify.ipynb   one-off checks on real data
 notebooks/LeWorldModel_PushT_Colab.ipynb   the original released-checkpoint baseline (unchanged)
