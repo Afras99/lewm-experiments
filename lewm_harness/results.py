@@ -7,7 +7,7 @@ Statistics (fixed before any result):
   * comparisons with S4 are paired on start states
   * planning "breaks" at the largest size whose success is > 10 points below S4 at the same
     data fraction and planner, with the interval of the difference excluding zero
-  * the S1 2x-steps control is its own cell (s1_x2), outside the "breaks" rule
+  * a 2x-steps control is its own cell (s1_x2, s2_x2), outside the "breaks" rule
   * a cell with a missing evaluation is marked complete = False (computed on what exists)
 """
 from __future__ import annotations
@@ -17,10 +17,12 @@ import json
 import numpy as np
 import pandas as pd
 
-from .runs import REPO, Eval, Run
+from .data import load_split, train_episodes
+from .runs import REPO, Eval, Run, grid
 
 N_BOOT = 10_000
 BREAK_POINTS = 10.0
+BREAK_SIZES = ("s3", "s2", "s1")    # largest first
 
 
 def load_episodes(results_dir=REPO / "results" / "eval") -> pd.DataFrame:
@@ -41,7 +43,7 @@ def load_episodes(results_dir=REPO / "results" / "eval") -> pd.DataFrame:
             df["size"], df["fraction"], df["train_seed"] = "released", 100, -1
         else:
             r = Run.parse(s["run_id"])
-            # the S1 2x-steps control is its own cell ("s1_x2"), never pooled with the s1 runs
+            # a 2x-steps control is its own cell ("s1_x2"), never pooled with the runs of its size
             size = r.size + (f"_x{r.steps_mult}" if r.steps_mult != 1 else "")
             df["size"], df["fraction"], df["train_seed"] = size, r.fraction, r.seed
         df["start_id"] = df["eval_seed"].astype(str) + ":" + df["episode"].astype(str)
@@ -98,7 +100,8 @@ def cell_table(eps: pd.DataFrame) -> pd.DataFrame:
         if size != "s4" and len(ref):
             d, lo, hi = bootstrap_diff(df, ref)
             row.update({"vs_s4": round(d, 1), "vs_s4_lo": round(lo, 1), "vs_s4_hi": round(hi, 1),
-                        "breaks": bool(d < -BREAK_POINTS and hi < 0)})
+                        # the rule covers S1-S3 only: no verdict for the released model or a 2x control
+                        "breaks": bool(d < -BREAK_POINTS and hi < 0) if size in BREAK_SIZES else None})
         fails = df.loc[~df["success_evaluator"].astype(bool), "failure_type"].value_counts()
         for t, c in fails.items():
             row[f"fail_{t}"] = int(c)
@@ -111,10 +114,38 @@ def breaking_size(table: pd.DataFrame, fraction: int, planner: str):
     if "breaks" not in table:
         return None
     t = table[(table["fraction"] == fraction) & (table["planner"] == planner) & table["breaks"].astype("boolean").fillna(False).astype(bool)]
-    for s in ["s3", "s2", "s1"]:
+    for s in BREAK_SIZES:
         if s in set(t["size"]):
             return s
     return None
+
+
+def start_split_table(eps: pd.DataFrame, split: dict) -> pd.DataFrame:
+    """Success by whether the start state comes from an episode of a training set, or not.
+
+    Upstream draws starts from the whole dataset. Of the 300 starts, 267 are from the 100% training
+    episodes (the other 33 are validation episodes) and 64 from the 25% subset. Column `training_set`:
+      * 100% runs, "100%": trained on those 267, not on the 33
+      * 25% runs, "25%": trained on those 64, not on the 236
+      * 100% runs, "25%": the same 64 / 236 starts for runs that did not train on the subset only. It
+        shows how much easier the 64 are by themselves; compare the 25% runs with it
+    The released model is left out: it was trained on another split."""
+    eps = eps[eps["size"] != "released"]
+    parts = []
+    for frac, train_set in [(100, 100), (100, 25), (25, 25)]:
+        df = eps[eps["fraction"] == frac] if len(eps) else eps
+        if len(df):
+            inside = df["dataset_episode"].isin(train_episodes(split, train_set))
+            parts.append(df.assign(training_set=f"{train_set}%", start_in_set=np.where(inside, "yes", "no")))
+    if not parts:
+        return pd.DataFrame()
+    keys = ["planner", "fraction", "training_set", "size", "start_in_set"]
+    t = (pd.concat(parts).groupby(keys)
+         .agg(train_seeds=("train_seed", "nunique"), start_states=("start_id", "nunique"),
+              success=("success_evaluator", "mean"), block_only=("block_only_success", "mean")).reset_index())
+    t[["success", "block_only"]] = (t[["success", "block_only"]] * 100).round(1)
+    return (t.rename(columns={"success": "success_%", "block_only": "block_only_%"})
+            .sort_values(keys, ascending=[True, False, True, True, False]))
 
 
 def write_tables(out_dir=REPO / "results" / "tables") -> pd.DataFrame:
@@ -126,10 +157,17 @@ def write_tables(out_dir=REPO / "results" / "tables") -> pd.DataFrame:
     table = cell_table(eps)
     table.to_csv(out_dir / "cells.csv", index=False)
     (out_dir / "cells.md").write_text(table.to_markdown(index=False))
+    starts = start_split_table(eps, load_split(REPO / grid()["train"]["split_file"]))
+    if not starts.empty:
+        starts.to_csv(out_dir / "start_split.csv", index=False)
+        (out_dir / "start_split.md").write_text(starts.to_markdown(index=False))
     per_eval = (eps.groupby(["run_id", "planner", "eval_seed"])
                 .agg(success=("success_evaluator", "mean"), block_only=("block_only_success", "mean"),
                      episodes=("episode", "count")).reset_index())
     per_eval[["success", "block_only"]] *= 100
     per_eval.round(1).to_csv(out_dir / "per_eval.csv", index=False)
     print(table.to_markdown(index=False))
+    if not starts.empty:
+        print("\nBy start state (from an episode of that training set, or not):\n")
+        print(starts.to_markdown(index=False))
     return table

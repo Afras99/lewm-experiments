@@ -45,3 +45,23 @@ def test_incomplete_cell_is_flagged_not_nan():
     eps = eps[~((eps["train_seed"] == 2) & (eps["start_id"] == "s0"))]   # one missing start state
     row = results.cell_table(eps).iloc[0]
     assert not row["complete"] and not np.isnan(row["success_%"])
+
+
+def test_x2_control_gets_no_breaks_verdict():
+    results.N_BOOT = 200
+    x2 = fake("s2_x2", 0.40, seeds=1)
+    t = results.cell_table(pd.concat([fake("s4", 0.9), fake("s2", 0.40), x2])).set_index("size")
+    assert t.loc["s2", "breaks"] and t.loc["s2_x2", "vs_s4_hi"] < 0
+    assert pd.isna(t.loc["s2_x2", "breaks"])
+
+
+def test_start_split_counts_match_the_plan():
+    from lewm_harness.data import load_split
+    from lewm_harness.runs import REPO
+    eps = results.load_episodes()
+    t = results.start_split_table(eps, load_split(REPO / "configs/split/pusht_split.json"))
+    assert "released" not in set(t["size"])
+    n = {k: set(d["start_states"]) for k, d in t.groupby(["fraction", "training_set", "start_in_set"])}
+    assert n == {(100, "100%", "yes"): {267}, (100, "100%", "no"): {33},
+                 (100, "25%", "yes"): {64}, (100, "25%", "no"): {236},
+                 (25, "25%", "yes"): {64}, (25, "25%", "no"): {236}}
