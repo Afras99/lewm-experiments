@@ -61,6 +61,7 @@ def test_start_split_counts_match_the_plan():
     eps = results.load_episodes()
     t = results.start_split_table(eps, load_split(REPO / "configs/split/pusht_split.json"))
     assert "released" not in set(t["size"])
-    n = {(f, w): set(d["start_states"]) for (f, w), d in t.groupby(["fraction", "start_from"])}
-    assert n == {(100, "trained on"): {267}, (100, "not trained on"): {33},
-                 (25, "trained on"): {64}, (25, "not trained on"): {236}}
+    n = {k: set(d["start_states"]) for k, d in t.groupby(["fraction", "training_set", "start_in_set"])}
+    assert n == {(100, "100%", "yes"): {267}, (100, "100%", "no"): {33},
+                 (100, "25%", "yes"): {64}, (100, "25%", "no"): {236},
+                 (25, "25%", "yes"): {64}, (25, "25%", "no"): {236}}

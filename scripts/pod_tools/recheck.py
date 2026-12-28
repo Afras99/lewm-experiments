@@ -1,8 +1,9 @@
-"""Recheck finished runs from the shared store: weights load, right size, no broken values, four complete evaluations.
+"""Recheck finished runs from the shared store: trained for the planned steps, weights load, right size,
+no broken values, four complete evaluations. Prints the GPU and commit of each run, to compare by eye.
 
     LEWM_STORE=<hf user>/<bucket> python scripts/pod_tools/recheck.py s4_d025_t1 s2_d100_t0_x2
 
-Downloads each run's checkpoints/ and evals/ to a temporary folder; changes nothing in the store.
+Downloads each run's train_done.json, checkpoints/ and evals/ to a temporary folder; changes nothing in the store.
 Evaluations are compared with the released checkpoint's in results/eval (same starts and planner settings).
 """
 import json
@@ -19,6 +20,25 @@ from lewm_harness.runs import Eval, Run, grid  # noqa: E402
 from lewm_harness.sizes import EXPECTED  # noqa: E402
 
 STARTS = ["dataset_episode", "start_step"]
+
+
+def training_record(folder: Path) -> dict:
+    f = folder / "train_done.json"
+    return json.loads(f.read_text()) if f.exists() else {}
+
+
+def check_training(folder: Path, run: Run) -> list[str]:
+    """The run trained for its planned number of steps (twice the grid's for a 2x control)."""
+    d = training_record(folder)
+    if not d:
+        return ["training: train_done.json missing"]
+    steps = run.steps_mult * grid()["train"]["max_steps"]
+    ok = {
+        f"run id {d['run_id']}": d["run_id"] == run.id,
+        "not finished": d["finished"],
+        f"{d['global_step']:,} steps, expected {steps:,}": d["global_step"] == steps,
+    }
+    return [f"training: {k}" for k, v in ok.items() if not v]
 
 
 def check_weights(folder: Path, run: Run) -> list[str]:
@@ -58,7 +78,7 @@ def check_eval(folder: Path, ev: Eval, reference: Path) -> list[str]:
 
 def recheck(run: Run, folder: Path) -> list[str]:
     g = grid()
-    bad = check_weights(folder / "checkpoints", run)
+    bad = check_training(folder / "runs", run) + check_weights(folder / "checkpoints", run)
     for p in g["planners"]:
         for e in g["eval_seeds"]:
             bad += check_eval(folder / "evals", Eval(run.id, p, e), Eval("released", p, e).repo_dir)
@@ -72,9 +92,12 @@ if __name__ == "__main__":
     failed = False
     for run in map(Run.parse, sys.argv[1:]):
         with tempfile.TemporaryDirectory() as t:
+            store._hf("sync", store._uri("runs", run.id), Path(t) / "runs", "--include", "train_done.json")
             for part in ("checkpoints", "evals"):
                 store._hf("sync", store._uri(part, run.id), Path(t) / part)
             bad = recheck(run, Path(t))
+            d = training_record(Path(t) / "runs")
         failed |= bool(bad)
-        print(f"{run.id}: " + ("OK" if not bad else "NOT OK: " + "; ".join(bad)), flush=True)
+        print(f"{run.id}: " + ("OK" if not bad else "NOT OK: " + "; ".join(bad))
+              + f" ({d.get('gpu')}, commit {d.get('harness_commit')})", flush=True)
     sys.exit(failed)

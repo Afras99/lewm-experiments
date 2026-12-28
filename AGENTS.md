@@ -44,6 +44,7 @@ RunPod: `scripts/pod.sh`, one command from an empty pod to a running job (detail
 
 ```
 git clone https://github.com/Afras99/lewm-experiments /workspace/lewm-experiments && cd /workspace/lewm-experiments
+git checkout 20b7a81                            # the run commit (see "one code version" above)
 bash scripts/pod.sh time <label>                # 300-step timing, no real training
 bash scripts/pod.sh train s1_d100_t0 [more]     # these runs, one after the other, in the background
 bash scripts/pod.sh log                         # follow it

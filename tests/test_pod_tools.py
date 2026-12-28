@@ -40,6 +40,10 @@ def test_recheck_accepts_a_complete_run_and_names_what_is_wrong(run_id, tmp_path
     import torch
     m, run = _load("recheck"), Run.parse(run_id)
     (tmp_path / "checkpoints").mkdir()
+    (tmp_path / "runs").mkdir()
+    steps = 278_760 if run_id.endswith("_x2") else 139_380
+    done = {"run_id": run_id, "finished": True, "global_step": steps}
+    (tmp_path / "runs" / "train_done.json").write_text(json.dumps(done))
     (tmp_path / "checkpoints" / "config.json").write_text("{}")
     weights = tmp_path / "checkpoints" / "weights_final.pt"
     torch.save({"w": torch.zeros(sizes.EXPECTED[run.size])}, weights)
@@ -56,3 +60,5 @@ def test_recheck_accepts_a_complete_run_and_names_what_is_wrong(run_id, tmp_path
     shutil.rmtree(tmp_path / "evals" / f"{run_id}__cem__e43")
     torch.save({"w": torch.full((sizes.EXPECTED[run.size],), float("nan"))}, weights)
     assert m.recheck(run, tmp_path) == ["weights: NaN or infinite values", f"{run_id}__cem__e43: missing"]
+    (tmp_path / "runs" / "train_done.json").write_text(json.dumps({**done, "global_step": 69_690}))
+    assert m.recheck(run, tmp_path)[0] == f"training: 69,690 steps, expected {steps:,}"

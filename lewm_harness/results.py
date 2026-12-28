@@ -121,24 +121,31 @@ def breaking_size(table: pd.DataFrame, fraction: int, planner: str):
 
 
 def start_split_table(eps: pd.DataFrame, split: dict) -> pd.DataFrame:
-    """Success by where the start state comes from: an episode the run trained on, or not.
+    """Success by whether the start state comes from an episode of a training set, or not.
 
-    Upstream draws starts from the whole dataset. Of the 300 starts, a 100% run trained on the
-    episodes of 267 (the other 33 are validation episodes); a 25% run on those of 64.
+    Upstream draws starts from the whole dataset. Of the 300 starts, 267 are from the 100% training
+    episodes (the other 33 are validation episodes) and 64 from the 25% subset. Column `training_set`:
+      * 100% runs, "100%": trained on those 267, not on the 33
+      * 25% runs, "25%": trained on those 64, not on the 236
+      * 100% runs, "25%": the same 64 / 236 starts for runs that did not train on the subset only. It
+        shows how much easier the 64 are by themselves; compare the 25% runs with it
     The released model is left out: it was trained on another split."""
     eps = eps[eps["size"] != "released"]
-    if eps.empty:
+    parts = []
+    for frac, train_set in [(100, 100), (100, 25), (25, 25)]:
+        df = eps[eps["fraction"] == frac] if len(eps) else eps
+        if len(df):
+            inside = df["dataset_episode"].isin(train_episodes(split, train_set))
+            parts.append(df.assign(training_set=f"{train_set}%", start_in_set=np.where(inside, "yes", "no")))
+    if not parts:
         return pd.DataFrame()
-    trained = pd.Series(False, index=eps.index)
-    for frac, df in eps.groupby("fraction"):
-        trained[df.index] = df["dataset_episode"].isin(train_episodes(split, int(frac)))
-    eps = eps.assign(start_from=np.where(trained, "trained on", "not trained on"))
-    t = (eps.groupby(["planner", "fraction", "size", "start_from"])
+    keys = ["planner", "fraction", "training_set", "size", "start_in_set"]
+    t = (pd.concat(parts).groupby(keys)
          .agg(train_seeds=("train_seed", "nunique"), start_states=("start_id", "nunique"),
               success=("success_evaluator", "mean"), block_only=("block_only_success", "mean")).reset_index())
     t[["success", "block_only"]] = (t[["success", "block_only"]] * 100).round(1)
     return (t.rename(columns={"success": "success_%", "block_only": "block_only_%"})
-            .sort_values(["planner", "fraction", "size", "start_from"], ascending=[True, False, True, False]))
+            .sort_values(keys, ascending=[True, False, True, True, False]))
 
 
 def write_tables(out_dir=REPO / "results" / "tables") -> pd.DataFrame:
@@ -161,6 +168,6 @@ def write_tables(out_dir=REPO / "results" / "tables") -> pd.DataFrame:
     per_eval.round(1).to_csv(out_dir / "per_eval.csv", index=False)
     print(table.to_markdown(index=False))
     if not starts.empty:
-        print("\nBy start state (episode the run trained on, or not):\n")
+        print("\nBy start state (from an episode of that training set, or not):\n")
         print(starts.to_markdown(index=False))
     return table
