@@ -6,7 +6,7 @@ later `tables/`). Other files: the plan is [AGENTS.md](../AGENTS.md), difference
 le-wm are [DEVIATIONS.md](../DEVIATIONS.md), and [EXPERIMENTS.md](EXPERIMENTS.md) is the run log
 the code writes automatically (when, which run, which code version).
 
-## Summary (27 December 2026)
+## Summary (30 December 2026)
 
 | Item | Due | Result in one line | Details |
 |---|---|---|---|
@@ -18,7 +18,7 @@ the code writes automatically (when, which run, which code version).
 | Released model, rate-matched CEM | 20 Dec | Success 86.7% with CEM, 83.8% rate-matched (seeds 42/43/44, 450 starts each) | [3](#3-released-checkpoint-released-cem-vs-rate-matched-cem) |
 | Failure rules vs seed-42 labels | 20 Dec | Locked, no tuning; 16/16 agree on episodes that failed in both runs | [4](#4-failure-rules-locked) |
 | S4, 300-step timing | 28 Dec | RunPod L4: 0.69 s/step at 100% data, 0.67 at 25%; ≈ 26-27 h per run before validation | [2](#s4-on-a-runpod-l4-27-dec) |
-| S1-S3 training (18 runs + S1 and S2 2x controls) | 21 Dec - 3 Jan | Training seed 0 done: 6 of 18 runs trained and evaluated. Seeds 1, 2 and the 2x controls not started | [5](#5-size-study-results) |
+| S1-S3 training (18 runs + S1 and S2 2x controls) | 21 Dec - 3 Jan | Training seeds 0 and 1 done: 12 of 18 runs trained and evaluated, plus S4 25% seed 1. Seed 2 and the 2x controls not started | [5](#5-size-study-results) |
 
 ## 1. Data split and training length
 
@@ -163,54 +163,80 @@ that produced them, using `lewm_harness/failures.py` at commit 91fdec0).
 
 ## 5. Size study results
 
-**In progress: training seed 0 only.** One training seed is not a result. There are no intervals and
-no "breaks" verdict until all three seeds are in.
+**In progress: training seeds 0 and 1 of 3.** There are no intervals and no "breaks" verdict until
+all three seeds are in.
 
 Successes out of 300 (eval seeds 42 and 43, 150 starts each, the same starts for every model):
 
 | Run | CEM official | CEM block-only | Rate-matched official | Rate-matched block-only |
 |---|---:|---:|---:|---:|
 | `s1_d100_t0` | 72 | 193 | 46 | 187 |
+| `s1_d100_t1` | 47 | 197 | 51 | 185 |
 | `s2_d100_t0` | 244 | 280 | 235 | 275 |
+| `s2_d100_t1` | 243 | 275 | 219 | 272 |
 | `s3_d100_t0` | 277 | 290 | 254 | 286 |
+| `s3_d100_t1` | 263 | 287 | 256 | 288 |
 | `s4_d100_t0` | 281 | 291 | 270 | 283 |
 | `s4_d100_t1` | 282 | 292 | 275 | 292 |
 | `s1_d025_t0` | 42 | 192 | 35 | 172 |
+| `s1_d025_t1` | 51 | 198 | 41 | 188 |
 | `s2_d025_t0` | 215 | 264 | 201 | 263 |
+| `s2_d025_t1` | 210 | 272 | 191 | 255 |
 | `s3_d025_t0` | 250 | 280 | 244 | 276 |
+| `s3_d025_t1` | 242 | 277 | 219 | 271 |
 | `s4_d025_t0` | 267 | 286 | 255 | 285 |
+| `s4_d025_t1` | 273 | 286 | 246 | 280 |
 
 Failures by type, CEM:
 
 | Run | Pusher only | Wrong angle | Near miss | Pushed away | Barely moves | Stall | Far |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | `s1_d100_t0` | 73 | 15 | 3 | 54 | 25 | 42 | 16 |
+| `s1_d100_t1` | 86 | 18 | 2 | 63 | 22 | 43 | 19 |
 | `s2_d100_t0` | 23 | 3 | 11 | 10 | 1 | 7 | 1 |
+| `s2_d100_t1` | 16 | 3 | 17 | 8 | 0 | 8 | 5 |
 | `s3_d100_t0` | 6 | 5 | 2 | 6 | 0 | 3 | 1 |
+| `s3_d100_t1` | 13 | 1 | 7 | 7 | 1 | 7 | 1 |
 | `s4_d100_t0` | 7 | 2 | 2 | 4 | 0 | 3 | 1 |
 | `s4_d100_t1` | 8 | 0 | 6 | 2 | 0 | 2 | 0 |
 | `s1_d025_t0` | 93 | 23 | 0 | 51 | 25 | 49 | 17 |
+| `s1_d025_t1` | 88 | 14 | 2 | 56 | 27 | 42 | 20 |
 | `s2_d025_t0` | 30 | 4 | 12 | 15 | 5 | 12 | 7 |
+| `s2_d025_t1` | 38 | 3 | 7 | 21 | 1 | 15 | 5 |
 | `s3_d025_t0` | 12 | 4 | 10 | 10 | 1 | 9 | 4 |
+| `s3_d025_t1` | 18 | 3 | 6 | 17 | 1 | 12 | 1 |
 | `s4_d025_t0` | 10 | 2 | 6 | 8 | 1 | 4 | 2 |
+| `s4_d025_t1` | 9 | 2 | 3 | 7 | 0 | 3 | 3 |
 
 Failures by type, rate-matched CEM:
 
 | Run | Pusher only | Wrong angle | Near miss | Pushed away | Barely moves | Stall | Far |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | `s1_d100_t0` | 85 | 22 | 1 | 58 | 25 | 50 | 13 |
+| `s1_d100_t1` | 93 | 16 | 0 | 49 | 31 | 41 | 19 |
 | `s2_d100_t0` | 22 | 1 | 17 | 11 | 0 | 10 | 4 |
+| `s2_d100_t1` | 40 | 2 | 14 | 12 | 3 | 6 | 4 |
 | `s3_d100_t0` | 18 | 2 | 11 | 6 | 2 | 7 | 0 |
+| `s3_d100_t1` | 21 | 1 | 9 | 5 | 0 | 7 | 1 |
 | `s4_d100_t0` | 10 | 2 | 4 | 6 | 1 | 3 | 4 |
 | `s4_d100_t1` | 12 | 0 | 4 | 5 | 1 | 3 | 0 |
 | `s1_d025_t0` | 72 | 19 | 0 | 70 | 35 | 49 | 20 |
+| `s1_d025_t1` | 96 | 21 | 1 | 55 | 23 | 45 | 18 |
 | `s2_d025_t0` | 38 | 3 | 11 | 16 | 3 | 15 | 13 |
+| `s2_d025_t1` | 39 | 2 | 9 | 24 | 4 | 23 | 8 |
 | `s3_d025_t0` | 16 | 4 | 8 | 12 | 2 | 8 | 6 |
+| `s3_d025_t1` | 36 | 3 | 10 | 18 | 3 | 8 | 3 |
 | `s4_d025_t0` | 20 | 1 | 2 | 12 | 1 | 7 | 2 |
+| `s4_d025_t1` | 20 | 1 | 9 | 12 | 1 | 9 | 2 |
 
-All six S1-S3 runs trained and were evaluated on NVIDIA L4 (RunPod), code at `20b7a81`. Hours per run, with
+All six seed-0 S1-S3 runs trained and were evaluated on NVIDIA L4 (RunPod), code at `20b7a81`. Hours per run, with
 validation: S1 8.1 / 12.2, S2 9.7 / 13.9, S3 15.5 / 18.1 (100% / 25% data). The S4 runs were trained and
 evaluated by Sreedath's team (`s4_d100_t0` on an H100, the other two on A100s), code at `d6ff03f`.
+
+Training seed 1: all seven runs (S1-S3 at 100% and 25%, and S4 at 25%) trained and were evaluated on
+NVIDIA L4 (RunPod), one pod per run with 16-18 vCPUs, code at `20b7a81`. Hours per run, with
+validation: S1 11.3 / 14.8, S2 10.5 / 14.2, S3 15.1 / 18.8 (100% / 25% data), S4 25% 29.9. `s4_d100_t1` is
+the team's run.
 
 Where the 300 start states come from: upstream's evaluator draws them from the whole dataset, so 33 are from
 validation episodes (14 for eval seed 42, 19 for 43) and 267 from training episodes. The 25% runs trained on
