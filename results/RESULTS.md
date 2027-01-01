@@ -2,11 +2,11 @@
 
 **Start here.** The table below gives every result in one line, with a link to its detail section
 further down this page. Each section links its raw files (`eval/`, `timing/`, `review_dec16/`,
-later `tables/`). Other files: the plan is [AGENTS.md](../AGENTS.md), differences from upstream
+`tables/`). Other files: the plan is [AGENTS.md](../AGENTS.md), differences from upstream
 le-wm are [DEVIATIONS.md](../DEVIATIONS.md), and [EXPERIMENTS.md](EXPERIMENTS.md) is the run log
 the code writes automatically (when, which run, which code version).
 
-## Summary (30 December 2026)
+## Summary (1 January 2027)
 
 | Item | Due | Result in one line | Details |
 |---|---|---|---|
@@ -18,7 +18,7 @@ the code writes automatically (when, which run, which code version).
 | Released model, rate-matched CEM | 20 Dec | Success 86.7% with CEM, 83.8% rate-matched (seeds 42/43/44, 450 starts each) | [3](#3-released-checkpoint-released-cem-vs-rate-matched-cem) |
 | Failure rules vs seed-42 labels | 20 Dec | Locked, no tuning; 16/16 agree on episodes that failed in both runs | [4](#4-failure-rules-locked) |
 | S4, 300-step timing | 28 Dec | RunPod L4: 0.69 s/step at 100% data, 0.67 at 25%; ≈ 26-27 h per run before validation | [2](#s4-on-a-runpod-l4-27-dec) |
-| S1-S3 training (18 runs + S1 and S2 2x controls) | 21 Dec - 3 Jan | Training seeds 0 and 1 done: 12 of 18 runs trained and evaluated, plus S4 25% seed 1. Seed 2 and the 2x controls not started | [5](#5-size-study-results) |
+| S1-S4 training (24 runs + S1 and S2 2x controls) | 21 Dec - 3 Jan | All done, 3 training seeds per cell. Planning breaks at **S2** at both data fractions and with both planners. With 2x steps, S2 stays below the line fixed in advance (256, line 263); S1 more than doubles (72 to 165 of 300), so S1 looks undertrained at this step count (one seed) | [5](#5-size-study-results) |
 
 ## 1. Data split and training length
 
@@ -163,8 +163,47 @@ that produced them, using `lewm_harness/failures.py` at commit 91fdec0).
 
 ## 5. Size study results
 
-**In progress: training seeds 0 and 1 of 3.** There are no intervals and no "breaks" verdict until
-all three seeds are in.
+All three training seeds are in: every S1-S4 cell has 3 training seeds on the same 300 start states.
+
+### Headline: where planning breaks
+
+Mean success in % over 3 training seeds, with the 95% bootstrap interval (training seeds and start
+states resampled together). The difference from S4 is in points and paired on start states.
+
+Released CEM:
+
+| Data | Size | Official success | Block-only success | Official, minus S4 | Breaks |
+|---|---|---:|---:|---:|---|
+| 100% | S4 | 93.9 (91.6-96.1) | 97.4 (95.7-99.0) |  |  |
+| 100% | S3 | 90.2 (86.4-93.7) | 96.0 (94.0-97.8) | -3.7 (-7.6 to -0.3) | no |
+| 100% | S2 | 80.3 (76.2-84.3) | 92.1 (89.1-94.9) | -13.6 (-17.8 to -9.7) | **yes** |
+| 100% | S1 | 23.4 (15.6-31.2) | 66.9 (61.1-72.6) | -70.4 (-78.4 to -62.3) | **yes** |
+| 25% | S4 | 90.0 (86.9-93.0) | 95.0 (92.7-97.1) |  |  |
+| 25% | S3 | 83.3 (78.9-87.4) | 92.9 (90.2-95.3) | -6.7 (-11.2 to -2.3) | no |
+| 25% | S2 | 71.0 (66.6-75.2) | 89.7 (86.2-92.9) | -19.0 (-23.6 to -14.6) | **yes** |
+| 25% | S1 | 14.2 (10.3-18.3) | 63.2 (57.3-68.9) | -75.8 (-80.4 to -70.9) | **yes** |
+
+Rate-matched CEM:
+
+| Data | Size | Official success | Block-only success | Official, minus S4 | Breaks |
+|---|---|---:|---:|---:|---|
+| 100% | S4 | 91.2 (88.1-94.0) | 96.4 (93.6-98.7) |  |  |
+| 100% | S3 | 85.6 (81.8-89.0) | 96.0 (93.8-97.9) | -5.7 (-9.7 to -1.7) | no |
+| 100% | S2 | 73.0 (66.3-79.4) | 90.7 (87.4-93.6) | -18.2 (-25.2 to -11.6) | **yes** |
+| 100% | S1 | 18.2 (13.7-23.2) | 63.8 (58.1-69.3) | -73.0 (-78.2 to -67.2) | **yes** |
+| 25% | S4 | 83.0 (78.9-86.9) | 94.6 (91.9-96.9) |  |  |
+| 25% | S3 | 79.0 (72.4-84.7) | 92.1 (88.6-95.1) | -4.0 (-10.7 to 2.1) | no |
+| 25% | S2 | 63.8 (58.2-69.1) | 86.0 (82.1-89.6) | -19.2 (-25.1 to -13.3) | **yes** |
+| 25% | S1 | 12.9 (9.7-16.1) | 60.1 (54.3-65.7) | -70.1 (-74.8 to -65.1) | **yes** |
+
+**By the rule fixed before the results, planning breaks at S2 (3.3M parameters) in all four cases**
+(both data fractions, both planners): S2 is the largest size more than 10 points below S4 with an
+interval that excludes zero. S1 is below the same line in all four cases. S3 does not break: it is 3.7
+to 6.7 points below S4, and the interval excludes zero in three of the four cases (not at 25% data with
+rate-matched CEM). The rule uses official success, which needs the pusher at its goal too; block-only
+success leaves the pusher out. The step-count controls below matter for how S1 is read.
+
+### Per run
 
 Successes out of 300 (eval seeds 42 and 43, 150 starts each, the same starts for every model):
 
@@ -172,20 +211,28 @@ Successes out of 300 (eval seeds 42 and 43, 150 starts each, the same starts for
 |---|---:|---:|---:|---:|
 | `s1_d100_t0` | 72 | 193 | 46 | 187 |
 | `s1_d100_t1` | 47 | 197 | 51 | 185 |
+| `s1_d100_t2` | 92 | 212 | 67 | 202 |
 | `s2_d100_t0` | 244 | 280 | 235 | 275 |
 | `s2_d100_t1` | 243 | 275 | 219 | 272 |
+| `s2_d100_t2` | 236 | 274 | 203 | 269 |
 | `s3_d100_t0` | 277 | 290 | 254 | 286 |
 | `s3_d100_t1` | 263 | 287 | 256 | 288 |
+| `s3_d100_t2` | 272 | 287 | 260 | 290 |
 | `s4_d100_t0` | 281 | 291 | 270 | 283 |
 | `s4_d100_t1` | 282 | 292 | 275 | 292 |
+| `s4_d100_t2` | 282 | 294 | 276 | 293 |
 | `s1_d025_t0` | 42 | 192 | 35 | 172 |
 | `s1_d025_t1` | 51 | 198 | 41 | 188 |
+| `s1_d025_t2` | 35 | 179 | 40 | 181 |
 | `s2_d025_t0` | 215 | 264 | 201 | 263 |
 | `s2_d025_t1` | 210 | 272 | 191 | 255 |
+| `s2_d025_t2` | 214 | 271 | 182 | 256 |
 | `s3_d025_t0` | 250 | 280 | 244 | 276 |
 | `s3_d025_t1` | 242 | 277 | 219 | 271 |
+| `s3_d025_t2` | 258 | 279 | 248 | 282 |
 | `s4_d025_t0` | 267 | 286 | 255 | 285 |
 | `s4_d025_t1` | 273 | 286 | 246 | 280 |
+| `s4_d025_t2` | 270 | 283 | 246 | 286 |
 
 Failures by type, CEM:
 
@@ -193,20 +240,28 @@ Failures by type, CEM:
 |---|---:|---:|---:|---:|---:|---:|---:|
 | `s1_d100_t0` | 73 | 15 | 3 | 54 | 25 | 42 | 16 |
 | `s1_d100_t1` | 86 | 18 | 2 | 63 | 22 | 43 | 19 |
+| `s1_d100_t2` | 77 | 7 | 5 | 54 | 9 | 37 | 19 |
 | `s2_d100_t0` | 23 | 3 | 11 | 10 | 1 | 7 | 1 |
 | `s2_d100_t1` | 16 | 3 | 17 | 8 | 0 | 8 | 5 |
+| `s2_d100_t2` | 23 | 2 | 9 | 14 | 0 | 13 | 3 |
 | `s3_d100_t0` | 6 | 5 | 2 | 6 | 0 | 3 | 1 |
 | `s3_d100_t1` | 13 | 1 | 7 | 7 | 1 | 7 | 1 |
+| `s3_d100_t2` | 8 | 0 | 7 | 6 | 1 | 5 | 1 |
 | `s4_d100_t0` | 7 | 2 | 2 | 4 | 0 | 3 | 1 |
 | `s4_d100_t1` | 8 | 0 | 6 | 2 | 0 | 2 | 0 |
+| `s4_d100_t2` | 9 | 0 | 6 | 1 | 1 | 1 | 0 |
 | `s1_d025_t0` | 93 | 23 | 0 | 51 | 25 | 49 | 17 |
 | `s1_d025_t1` | 88 | 14 | 2 | 56 | 27 | 42 | 20 |
+| `s1_d025_t2` | 88 | 16 | 0 | 63 | 32 | 46 | 20 |
 | `s2_d025_t0` | 30 | 4 | 12 | 15 | 5 | 12 | 7 |
 | `s2_d025_t1` | 38 | 3 | 7 | 21 | 1 | 15 | 5 |
+| `s2_d025_t2` | 36 | 6 | 8 | 17 | 1 | 13 | 5 |
 | `s3_d025_t0` | 12 | 4 | 10 | 10 | 1 | 9 | 4 |
 | `s3_d025_t1` | 18 | 3 | 6 | 17 | 1 | 12 | 1 |
+| `s3_d025_t2` | 13 | 0 | 13 | 6 | 1 | 8 | 1 |
 | `s4_d025_t0` | 10 | 2 | 6 | 8 | 1 | 4 | 2 |
 | `s4_d025_t1` | 9 | 2 | 3 | 7 | 0 | 3 | 3 |
+| `s4_d025_t2` | 7 | 2 | 9 | 6 | 2 | 2 | 2 |
 
 Failures by type, rate-matched CEM:
 
@@ -214,20 +269,28 @@ Failures by type, rate-matched CEM:
 |---|---:|---:|---:|---:|---:|---:|---:|
 | `s1_d100_t0` | 85 | 22 | 1 | 58 | 25 | 50 | 13 |
 | `s1_d100_t1` | 93 | 16 | 0 | 49 | 31 | 41 | 19 |
+| `s1_d100_t2` | 92 | 18 | 2 | 49 | 25 | 27 | 20 |
 | `s2_d100_t0` | 22 | 1 | 17 | 11 | 0 | 10 | 4 |
 | `s2_d100_t1` | 40 | 2 | 14 | 12 | 3 | 6 | 4 |
+| `s2_d100_t2` | 49 | 4 | 9 | 17 | 5 | 9 | 4 |
 | `s3_d100_t0` | 18 | 2 | 11 | 6 | 2 | 7 | 0 |
 | `s3_d100_t1` | 21 | 1 | 9 | 5 | 0 | 7 | 1 |
+| `s3_d100_t2` | 21 | 0 | 7 | 6 | 2 | 2 | 2 |
 | `s4_d100_t0` | 10 | 2 | 4 | 6 | 1 | 3 | 4 |
 | `s4_d100_t1` | 12 | 0 | 4 | 5 | 1 | 3 | 0 |
+| `s4_d100_t2` | 8 | 0 | 5 | 6 | 0 | 3 | 2 |
 | `s1_d025_t0` | 72 | 19 | 0 | 70 | 35 | 49 | 20 |
 | `s1_d025_t1` | 96 | 21 | 1 | 55 | 23 | 45 | 18 |
+| `s1_d025_t2` | 84 | 13 | 1 | 67 | 32 | 49 | 14 |
 | `s2_d025_t0` | 38 | 3 | 11 | 16 | 3 | 15 | 13 |
 | `s2_d025_t1` | 39 | 2 | 9 | 24 | 4 | 23 | 8 |
+| `s2_d025_t2` | 48 | 3 | 14 | 19 | 2 | 27 | 5 |
 | `s3_d025_t0` | 16 | 4 | 8 | 12 | 2 | 8 | 6 |
 | `s3_d025_t1` | 36 | 3 | 10 | 18 | 3 | 8 | 3 |
+| `s3_d025_t2` | 22 | 4 | 6 | 9 | 0 | 6 | 5 |
 | `s4_d025_t0` | 20 | 1 | 2 | 12 | 1 | 7 | 2 |
 | `s4_d025_t1` | 20 | 1 | 9 | 12 | 1 | 9 | 2 |
+| `s4_d025_t2` | 27 | 1 | 3 | 11 | 2 | 9 | 1 |
 
 All six seed-0 S1-S3 runs trained and were evaluated on NVIDIA L4 (RunPod), code at `20b7a81`. Hours per run, with
 validation: S1 8.1 / 12.2, S2 9.7 / 13.9, S3 15.5 / 18.1 (100% / 25% data). The S4 runs were trained and
@@ -238,10 +301,82 @@ NVIDIA L4 (RunPod), one pod per run with 16-18 vCPUs, code at `20b7a81`. Hours p
 validation: S1 11.3 / 14.8, S2 10.5 / 14.2, S3 15.1 / 18.8 (100% / 25% data), S4 25% 29.9. `s4_d100_t1` is
 the team's run.
 
-Where the 300 start states come from: upstream's evaluator draws them from the whole dataset, so 33 are from
-validation episodes (14 for eval seed 42, 19 for 43) and 267 from training episodes. The 25% runs trained on
-64 of those 267; the 100% runs trained on all of them.
+Training seed 2: all eight runs (S1-S4 at 100% and 25%) trained and were evaluated on NVIDIA L4
+(RunPod), code at `20b7a81`. Hours per run, with validation: S1 11.8 (100%), S2 11.9 / 13.6 (100% / 25%),
+S3 16.2 (100%), S4 27.8 / 32.7. The training log lines of `s1_d025_t2`, `s3_d025_t2` and the two 2x
+controls were not in the results bundle, so their hours are not given. Evaluations of `s3_d025_t2`,
+`s1_d025_t2` and both 2x controls ran on a different L4 pod from the saved final weights; the reasons
+are in [EXPERIMENTS.md](EXPERIMENTS.md).
 
-Raw files: [eval/](eval/), one folder per run, planner and eval seed. When all seeds are in,
-`lewm.py tables` writes the full tables (every cell, intervals, failure types, success by start state) to [tables/](tables/);
-this section then keeps only the headline table and the "breaks" verdict, and links to them.
+### Step-count controls: twice the training steps
+
+One training seed each (seed 0, 100% data, 278,760 steps instead of 139,380), outside the "breaks"
+rule. Successes out of 300:
+
+| Run | CEM official | CEM block-only | Rate-matched official | Rate-matched block-only |
+|---|---:|---:|---:|---:|
+| `s2_d100_t0` | 244 | 280 | 235 | 275 |
+| `s2_d100_t0_x2` | 256 | 288 | 224 | 274 |
+| `s1_d100_t0` | 72 | 193 | 46 | 187 |
+| `s1_d100_t0_x2` | 165 | 250 | 125 | 238 |
+| `s4_d100_t0` | 281 | 291 | 270 | 283 |
+
+- **S2:** the reading was written before the run started ([EXPERIMENTS.md](EXPERIMENTS.md), 28 Dec): 263
+  or more of 300 with released CEM would mean our claim has to be about this number of steps and not
+  about the size alone. It got **256**, below that line: it closes 12 of the 37-start gap to `s4_d100_t0`. With
+  rate-matched CEM it got 224, against 235 at the normal length. Note that 256 is 25 starts (8.3 points)
+  below `s4_d100_t0`, inside the 10-point line of the "breaks" rule; with rate-matched CEM it is 46 starts
+  (15.3 points) below.
+- **S1:** twice the steps raise it from 72 to **165** with released CEM and from 46 to 125 with
+  rate-matched CEM. This suggests S1 is undertrained at the study's step count, so its numbers above
+  hold for 139,380 steps, not for the size alone. It stays well below `s4_d100_t0` (281 and 270). No reading
+  was fixed in advance for this control.
+- Both are single seeds, and S4 was not trained for twice the steps, so these show a direction, not a
+  measured effect with an interval.
+
+Failures by type for the controls:
+
+| Run, planner | Pusher only | Wrong angle | Near miss | Pushed away | Barely moves | Stall | Far |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `s1_d100_t0_x2`, CEM | 59 | 6 | 11 | 18 | 5 | 27 | 9 |
+| `s1_d100_t0_x2`, rate-matched | 84 | 6 | 4 | 27 | 5 | 33 | 16 |
+| `s2_d100_t0_x2`, CEM | 22 | 1 | 5 | 8 | 1 | 5 | 2 |
+| `s2_d100_t0_x2`, rate-matched | 34 | 5 | 10 | 17 | 2 | 6 | 2 |
+
+### Success by start state: seen in training or not
+
+Upstream's evaluator draws the 300 start states from the whole dataset, so 33 are from validation
+episodes (14 for eval seed 42, 19 for 43) and 267 from training episodes. The 100% runs trained on the
+episodes of all 267. The 25% runs trained on the episodes of 64; the other 236 are the 33 validation
+starts plus 203 from training episodes outside the 25% subset.
+
+Official success in %, mean over 3 training seeds. "Seen" = the start is from an episode that run
+trained on (267 seen / 33 not at 100%; 64 / 236 at 25%):
+
+| Data | Size | CEM, seen | CEM, not seen | Rate-matched, seen | Rate-matched, not seen |
+|---|---|---:|---:|---:|---:|
+| 100% | S4 | 93.8 | 94.9 | 91.4 | 89.9 |
+| 100% | S3 | 90.3 | 89.9 | 86.1 | 80.8 |
+| 100% | S2 | 80.5 | 78.8 | 73.9 | 65.7 |
+| 100% | S1 | 23.3 | 24.2 | 18.2 | 18.2 |
+| 25% | S4 | 91.1 | 89.7 | 83.9 | 82.8 |
+| 25% | S3 | 88.5 | 81.9 | 81.2 | 78.4 |
+| 25% | S2 | 78.1 | 69.1 | 67.2 | 62.9 |
+| 25% | S1 | 18.2 | 13.1 | 12.0 | 13.1 |
+
+The 64 starts are not a random comparison for the 25% runs: in most cases they are easier by
+themselves. The 100% runs trained on the 64 and on most of the 236, and still show:
+
+| Size (100% runs) | CEM, the 64 | CEM, the 236 | Rate-matched, the 64 | Rate-matched, the 236 |
+|---|---:|---:|---:|---:|
+| S4 | 95.8 | 93.4 | 91.1 | 91.2 |
+| S3 | 91.7 | 89.8 | 89.6 | 84.5 |
+| S2 | 87.5 | 78.4 | 76.6 | 72.0 |
+| S1 | 25.0 | 23.0 | 15.6 | 18.9 |
+
+These are means without intervals, and 33 starts is a small group: one outcome is about 1 point of
+a 3-seed mean there. Block-only numbers and the 2x controls are in [tables/start_split.md](tables/start_split.md).
+
+Raw files: [eval/](eval/), one folder per run, planner and eval seed. `lewm.py tables` writes
+[tables/cells.md](tables/cells.md) (every cell with intervals and failure types),
+[tables/start_split.md](tables/start_split.md) and [tables/per_eval.csv](tables/per_eval.csv).
