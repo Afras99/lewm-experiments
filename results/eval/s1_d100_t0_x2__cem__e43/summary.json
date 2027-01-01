@@ -1,0 +1,33 @@
+{
+  "eval_id": "s1_d100_t0_x2__cem__e43",
+  "run_id": "s1_d100_t0_x2",
+  "planner": "cem",
+  "eval_seed": 43,
+  "tag": "",
+  "checkpoint": "s1_d100_t0_x2/weights_final.pt",
+  "episodes": 150,
+  "success_rate": 54.0,
+  "block_only_success_rate": 82.66666666666667,
+  "failure_types": {
+    "pusher_only": 33,
+    "stall": 14,
+    "pushed_away": 10,
+    "wrong_angle": 5,
+    "barely_moves": 3,
+    "far": 3,
+    "near_miss": 1
+  },
+  "state_vs_evaluator_mismatches": 0,
+  "seconds": 192.0,
+  "upstream_commit": "8edfeb336732b5f3ce7b8b210d0ba370a09e2cac",
+  "planner_config": {
+    "_target_": "stable_worldmodel.solver.CEMSolver",
+    "batch_size": 1,
+    "num_samples": 300,
+    "var_scale": 1.0,
+    "n_steps": 30,
+    "topk": 30,
+    "device": "cuda",
+    "seed": 43
+  }
+}
