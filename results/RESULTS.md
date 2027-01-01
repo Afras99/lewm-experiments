@@ -18,7 +18,7 @@ the code writes automatically (when, which run, which code version).
 | Released model, rate-matched CEM | 20 Dec | Success 86.7% with CEM, 83.8% rate-matched (seeds 42/43/44, 450 starts each) | [3](#3-released-checkpoint-released-cem-vs-rate-matched-cem) |
 | Failure rules vs seed-42 labels | 20 Dec | Locked, no tuning; 16/16 agree on episodes that failed in both runs | [4](#4-failure-rules-locked) |
 | S4, 300-step timing | 28 Dec | RunPod L4: 0.69 s/step at 100% data, 0.67 at 25%; ≈ 26-27 h per run before validation | [2](#s4-on-a-runpod-l4-27-dec) |
-| S1-S4 training (24 runs + S1 and S2 2x controls) | 21 Dec - 3 Jan | All done, 3 training seeds per cell. Planning breaks at **S2** at both data fractions and with both planners. With 2x steps, S2 stays below the line fixed in advance (256, line 263); S1 more than doubles (72 to 165 of 300), so S1 looks undertrained at this step count (one seed) | [5](#5-size-study-results) |
+| S1-S4 training (24 runs + S1 and S2 2x controls) | 21 Dec - 3 Jan | All done, 3 training seeds per cell. Planning breaks at **S2** at both data fractions and with both planners. The rule uses official success; on block-only success only S1 is more than 10 points below S4. With 2x steps (one seed each, released CEM), S2 stays below the line fixed in advance (256, line 263) but comes within 10 points of S4; S1 more than doubles (72 to 165 of 300), so it looks undertrained at this step count | [5](#5-size-study-results) |
 
 ## 1. Data split and training length
 
@@ -200,8 +200,15 @@ Rate-matched CEM:
 (both data fractions, both planners): S2 is the largest size more than 10 points below S4 with an
 interval that excludes zero. S1 is below the same line in all four cases. S3 does not break: it is 3.7
 to 6.7 points below S4, and the interval excludes zero in three of the four cases (not at 25% data with
-rate-matched CEM). The rule uses official success, which needs the pusher at its goal too; block-only
-success leaves the pusher out. The step-count controls below matter for how S1 is read.
+rate-matched CEM).
+
+The rule uses official success, which needs the pusher at its goal too; block-only success leaves the
+pusher out. On block-only success S2 is 5.3 to 8.6 points below S4 in the four cases, and only S1 is more
+than 10 points below (30.6 to 34.4). This is a description of the table, not a second verdict.
+
+The step-count controls below matter for how both S1 and S2 are read: with twice the steps and released
+CEM, the one S2 run is 8.6 points below the S4 mean, inside the 10-point line (16.6 points below with
+rate-matched CEM).
 
 ### Per run
 
@@ -293,8 +300,10 @@ Failures by type, rate-matched CEM:
 | `s4_d025_t2` | 27 | 1 | 3 | 11 | 2 | 9 | 1 |
 
 All six seed-0 S1-S3 runs trained and were evaluated on NVIDIA L4 (RunPod), code at `20b7a81`. Hours per run, with
-validation: S1 8.1 / 12.2, S2 9.7 / 13.9, S3 15.5 / 18.1 (100% / 25% data). The S4 runs were trained and
-evaluated by Sreedath's team (`s4_d100_t0` on an H100, the other two on A100s), code at `d6ff03f`.
+validation: S1 8.1 / 12.2, S2 9.7 / 13.9, S3 15.5 / 18.1 (100% / 25% data). Three of the
+six S4 runs were trained and evaluated by Sreedath's team, code at `d6ff03f`: `s4_d100_t0` on an H100,
+`s4_d100_t1` and `s4_d025_t0` on A100s. The other three (`s4_d025_t1`, `s4_d100_t2`, `s4_d025_t2`) are
+ours, on L4, described under seeds 1 and 2 below.
 
 Training seed 1: all seven runs (S1-S3 at 100% and 25%, and S4 at 25%) trained and were evaluated on
 NVIDIA L4 (RunPod), one pod per run with 16-18 vCPUs, code at `20b7a81`. Hours per run, with
