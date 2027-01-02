@@ -12,6 +12,7 @@
   python scripts/lewm.py eval --missing --sizes s1 s2  # every missing eval for finished S1/S2 runs
   python scripts/lewm.py tables                        # results/tables/cells.{csv,md}
   python scripts/lewm.py check-rules                   # failure types vs the seed-42 hand labels
+  python scripts/lewm.py near-goal s1_d100_t0 s4_d100_t0   # near-goal test -> results/near_goal/
   python scripts/lewm.py train s1_d100_t0 --steps-mult 2   # training-length control (s1_d100_t0_x2)
   python scripts/lewm.py note "S1 timing: 300 steps took 4 min on L4"
 """
@@ -220,6 +221,13 @@ def cmd_check_rules(a):
           pd.read_csv(ev.repo_dir / "episodes.csv").query("~success_evaluator")["failure_type"].value_counts().to_dict())
 
 
+def cmd_near_goal(a):
+    from lewm_harness import neargoal
+    from lewm_harness.runs import lewm_root
+    data = Path(os.environ.get("LOCAL_DATASET_DIR") or os.environ["STABLEWM_HOME"]) / "datasets"
+    neargoal.run(a.runs, lewm_root() / "neargoal", data / grid()["train"]["dataset"], a.device)
+
+
 def cmd_note(a):
     log("note", a.id or "-", a.text)
 
@@ -263,6 +271,10 @@ def main():
     tm.set_defaults(f=cmd_time)
     sub.add_parser("tables").set_defaults(f=cmd_tables)
     sub.add_parser("check-rules", help="compare state-based failure types with the seed-42 hand labels").set_defaults(f=cmd_check_rules)
+    ng = sub.add_parser("near-goal", help="near-goal test on finished runs, write results/near_goal/")
+    ng.add_argument("runs", nargs="+", help="e.g. s1_d100_t0 s2_d100_t0 s3_d100_t0 s4_d100_t0")
+    ng.add_argument("--device", default="cpu")
+    ng.set_defaults(f=cmd_near_goal)
     n = sub.add_parser("note")
     n.add_argument("text")
     n.add_argument("--id")
