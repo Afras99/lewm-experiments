@@ -73,6 +73,7 @@ python scripts/lewm.py train s1_d100_t0 [--max-steps 300]
 python scripts/lewm.py train --next --sizes s1 s2
 python scripts/lewm.py eval released | eval <run_id> | eval --missing
 python scripts/lewm.py tables
+python scripts/lewm.py near-goal s2_d100_t0 s4_d100_t0 ...   # near-goal test on finished weights, CPU is enough
 python scripts/lewm.py collect                       # from the shared store: weights, logs, timings
 python scripts/lewm.py note "..."
 python -m pytest -q tests        # CPU only, no data needed
@@ -80,7 +81,7 @@ python -m pytest -q tests        # CPU only, no data needed
 
 ## Where things go
 
-- In git: code, configs (incl. `configs/split/pusht_split.json`), `results/eval/<eval_id>/{episodes.csv,summary.json}`, `results/timing/`, `results/tables/`, `results/RESULTS.md`, `results/EXPERIMENTS.md`.
+- In git: code, configs (incl. `configs/split/pusht_split.json`), `results/eval/<eval_id>/{episodes.csv,summary.json}`, `results/timing/`, `results/tables/`, `results/near_goal/`, `results/RESULTS.md`, `results/EXPERIMENTS.md`.
 - Outside git under `$LEWM_ROOT` (Drive / RunPod volume): `swm/checkpoints/<run_id>/weights_final.pt`, `runs/<run_id>/` (resume files `lightning/last.ckpt` every 500 steps and `lightning/epoch_end.ckpt` every epoch, latest only, both deleted when the run finishes; configs), `eval/<eval_id>/states.npz`. Keep Drive use under ~1 GB: no per-epoch weights, no videos unless needed.
 - Shared store, a private Hugging Face bucket (`LEWM_STORE`): the same run folders and weights for pods, plus the fast dataset copy (37 GB; free private storage is 100 GB). Also `evals/<run_id>/` (evaluations with `states.npz`) and `trace/<run_id>/` (epoch-end checkpoints, logs, code, package list). These are the only copies: do not delete them.
 - The dataset (13 GB download, 46 GB unpacked) is used from local disk (`LOCAL_DATASET_DIR`), never in git. `lewm.py fetch` takes it from a copy on Drive (`DRIVE_DATASET_DIR`, the owner's choice; outside the 1 GB study budget) if present, else the official Hugging Face download.
