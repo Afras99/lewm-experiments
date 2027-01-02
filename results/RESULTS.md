@@ -6,7 +6,7 @@ further down this page. Each section links its raw files (`eval/`, `timing/`, `r
 le-wm are [DEVIATIONS.md](../DEVIATIONS.md), and [EXPERIMENTS.md](EXPERIMENTS.md) is the run log
 the code writes automatically (when, which run, which code version).
 
-## Summary (1 January 2027)
+## Summary (2 January 2027)
 
 | Item | Due | Result in one line | Details |
 |---|---|---|---|
@@ -19,6 +19,7 @@ the code writes automatically (when, which run, which code version).
 | Failure rules vs seed-42 labels | 20 Dec | Locked, no tuning; 16/16 agree on episodes that failed in both runs | [4](#4-failure-rules-locked) |
 | S4, 300-step timing | 28 Dec | RunPod L4: 0.69 s/step at 100% data, 0.67 at 25%; ≈ 26-27 h per run before validation | [2](#s4-on-a-runpod-l4-27-dec) |
 | S1-S4 training (24 runs + S1 and S2 2x controls) | 21 Dec - 3 Jan | All done, 3 training seeds per cell. Planning breaks at **S2** at both data fractions and with both planners. The rule uses official success; on block-only success only S1 is more than 10 points below S4. With 2x steps (one seed each, released CEM), S2 stays below the line fixed in advance (256, line 263) but comes within 10 points of S4; S1 more than doubles (72 to 165 of 300), so it looks undertrained at this step count | [5](#5-size-study-results) |
+| Near-goal test, 100% data | 10 Jan | From S4 to S2 the models lose precision on the **pusher**, not on the block: the smallest pusher shift ranked correctly 90% of the time goes from 6 to 15 units, while block position and angle stay at 2 (3 training seeds) | [6](#6-near-goal-test) |
 
 ## 1. Data split and training length
 
@@ -389,3 +390,77 @@ a 3-seed mean there. Block-only numbers and the 2x controls are in [tables/start
 Raw files: [eval/](eval/), one folder per run, planner and eval seed. `lewm.py tables` writes
 [tables/cells.md](tables/cells.md) (every cell with intervals and failure types),
 [tables/start_split.md](tables/start_split.md) and [tables/per_eval.csv](tables/per_eval.csv).
+
+## 6. Near-goal test
+
+Can a frozen model still tell a small error from the goal? The settings and the reading were fixed in
+[EXPERIMENTS.md](EXPERIMENTS.md) (2 Jan) before any model was run, and after the three-seed results of
+section 5 were known. It is outside the "breaks" rule.
+
+300 goal states from validation episodes; one thing shifted at a time (block position, block angle or pusher
+position); each state drawn in the simulator without stepping the physics, 51,874 pictures, the same for every
+model. The cost is the planner's own: the squared distance between the encoded shifted state and the encoded
+goal. A shift of d is ranked correctly if it costs more than a shift of d/2, over all pairs of directions.
+
+Smallest d ranked correctly at least 90% of the time, mean curve of 3 training seeds (each seed alone in
+brackets), 100% data:
+
+| Size | Block position (units) | Block angle (degrees) | Pusher position (units) |
+|---|---:|---:|---:|
+| S4 | 2 (2, 2, 2) | 2 (2, 2, 2) | 6 (6, 8, 6) |
+| S3 | 2 (2, 2, 2) | 2 (2, 2, 2) | 8 (8, 8, 8) |
+| S2 | 2 (2, 2, 2) | 2 (2, 2, 2) | **15** (15, 15, 15) |
+| S1 | 2 (2, 2, 2) | 2 (2, 2, 2) | above 40 (all three) |
+| Official limit | 20 | 20 | 20 |
+
+![Share of shifts ranked correctly, by size and kind of shift](near_goal/curves.png)
+
+Share ranked correctly in %, and the difference from S4 in points with its 95% interval (goal states and
+training seeds resampled together, paired on goal states):
+
+| Shift | S4 | S3, minus S4 | S2, minus S4 | S1, minus S4 |
+|---|---:|---:|---:|---:|
+| Pusher, 6 units | 90.4 | -2.1 (-3.2 to -0.9) | **-8.7 (-10.2 to -7.2)** | -24.7 (-26.8 to -22.6) |
+| Pusher, 20 units | 98.8 | -0.2 (-0.6 to 0.4) | -3.5 (-4.6 to -2.6) | -22.7 (-24.4 to -21.0) |
+| Block position, 2 units | 95.5 | -1.1 (-2.0 to -0.2) | -1.6 (-2.4 to -0.7) | -3.8 (-5.0 to -2.5) |
+| Block angle, 2 degrees | 98.1 | -0.9 (-2.0 to 0.2) | -2.1 (-3.8 to -0.6) | -3.5 (-5.4 to -1.8) |
+
+- **Reading fixed in advance:** the pusher limit grows from S4 to S2 and the block limits do not, so S2 is
+  losing the pusher in its representation. The same-direction curves give the same answer (pusher 4 units for
+  S4, 10 for S2; block 2 for both).
+- 2 is the smallest shift tested, so a block limit of 2 means "2 or less". At 2 units and 2 degrees S2 and S1 are slightly below S4, far less than for the pusher.
+- S1 ranks pusher shifts of 20 units, the official limit, correctly only 76.1% of the time.
+- The test covers the encoder and the cost. It does not test the predictor or the search, so it does not show
+  that they are intact, and it does not by itself explain the starts where the block never arrives.
+
+### Separate check (2 Jan)
+
+Done with code that does not use the test's own ([near_goal/check/](near_goal/check/), output in
+[output.txt](near_goal/check/output.txt)):
+
+- **Weights:** the file hash of the ten runs from the private bucket matches the hash the bucket shows for that
+  run (first 8 characters); `s4_d100_t0` and `s4_d100_t1` are byte-identical to the files in the team's release.
+- **Cost:** for 24 pictures per run, the cost equals the one from upstream's own `get_cost` (within 0.01%).
+- **Shifts:** measured from the pixels of 2,500 pictures, bodies moved by the planned amount (average error 0.3
+  to 0.5 units, 0.9 degrees) and the other body stayed in place. 382 of 400 pictures are identical to the
+  simulator's normal set-state path; the other 18 differ in 2 to 6 pixels at an edge.
+- **Numbers:** a plain recount gives the same main curves, and a second bootstrap the same intervals within 0.1.
+- **Not checked:** the predictor, the search, and the encoding on a GPU (this ran on a CPU).
+
+One variant, run after the result and not part of the fixed reading: in a real evaluation the goal picture comes
+from the dataset, whose images are slightly different from a fresh drawing (compression). With those goal
+pictures every limit is larger:
+
+| Size | Block position | Block angle | Pusher position |
+|---|---:|---:|---:|
+| S4 | 4 | 2 | 10 |
+| S3 | 4 | 2 | 10 |
+| S2 | 4 | 4 | **20** |
+| S1 | 6 | 4 | above 40 |
+
+The pusher is still where S2 loses most, and its limit then equals the official 20 units. S2's block angle limit
+also moves one step, from 2 to 4 degrees, far inside the official 20, so "the block is not affected at all"
+would be too strong.
+
+Raw files: [near_goal/](near_goal/): `curves.csv` (every size, kind and d, both measures), `per_goal.csv.gz`
+(every goal and run) and `goals.csv`. Made by `lewm.py near-goal` on a CPU.

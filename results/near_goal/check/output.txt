@@ -1,0 +1,157 @@
+== audit.py data
+300 distinct val episodes True True | in 25% subset 0
+rows point at episode/step True step>=25 25 last step ok True
+rows 51874 51874 dup conditions 0 goal rows 300
+== audit.py render
+states not moved by the physics step: 400 of 400 identical pictures among them: 382
+moved ones: max move 0.0 mean share of pixels differing 0
+== audit.py pixels
+f                       block_ang  block_pos  pusher_pos
+err              count     266.00    1062.00     1172.00
+                 mean        0.87       0.32        0.48
+                 std         0.72       0.24        0.31
+                 min         0.00       0.01        0.00
+                 50%         0.71       0.25        0.41
+                 95%         2.32       0.81        1.05
+                 max         4.53       1.38        1.62
+other_body_moved count     266.00    1062.00     1172.00
+                 mean        0.11       0.11        0.01
+                 std         0.23       0.22        0.03
+                 min         0.00       0.00        0.00
+                 50%         0.00       0.00        0.00
+                 95%         0.60       0.63        0.08
+                 max         1.28       1.28        0.34
+== audit.py cost
+s1_d100_t0 max emb diff 3.874301910400391e-06 max rel cost diff planner vs mine 5.5421382757270266e-05 training mode False
+s1_d100_t1 max emb diff 3.337860107421875e-06 max rel cost diff planner vs mine 2.9832854187450408e-05 training mode False
+s1_d100_t2 max emb diff 4.76837158203125e-06 max rel cost diff planner vs mine 6.485870038885899e-05 training mode False
+s2_d100_t0 max emb diff 2.384185791015625e-06 max rel cost diff planner vs mine 1.5199607934612835e-05 training mode False
+s2_d100_t1 max emb diff 3.337860107421875e-06 max rel cost diff planner vs mine 5.806665951180179e-05 training mode False
+s2_d100_t2 max emb diff 2.86102294921875e-06 max rel cost diff planner vs mine 4.912133883572256e-05 training mode False
+s3_d100_t0 max emb diff 1.9073486328125e-06 max rel cost diff planner vs mine 2.7560037270446536e-05 training mode False
+s3_d100_t1 max emb diff 2.384185791015625e-06 max rel cost diff planner vs mine 2.408089443406425e-05 training mode False
+s3_d100_t2 max emb diff 1.7881393432617188e-06 max rel cost diff planner vs mine 5.141445242662357e-05 training mode False
+s4_d100_t0 max emb diff 2.1457672119140625e-06 max rel cost diff planner vs mine 2.1140601733082853e-05 training mode False
+s4_d100_t1 max emb diff 1.6689300537109375e-06 max rel cost diff planner vs mine 1.7328074765066148e-05 training mode False
+s4_d100_t2 max emb diff 1.9073486328125e-06 max rel cost diff planner vs mine 3.9622744379519403e-05 training mode False
+== recount.py
+s4 block_pos mean [95.5 97.7 98.4 98.9 99.1 99.3 99.3 98.9 98.1] limits per seed [2, 2, 2]
+s4 block_ang mean [98.1 98.8 99.3 99.4 99.3 98.9 98.5 97.2 95. ] limits per seed [2, 2, 2]
+s4 pusher_pos mean [80.4 86.3 90.4 93.3 95.3 97.8 98.8 99.3 99.2] limits per seed [6, 8, 6]
+s3 block_pos mean [94.4 97.1 97.9 98.6 99.  99.2 99.4 99.2 98.6] limits per seed [2, 2, 2]
+s3 block_ang mean [97.2 98.9 99.3 99.2 99.3 99.4 99.1 98.5 96.8] limits per seed [2, 2, 2]
+s3 pusher_pos mean [80.3 84.1 88.4 91.8 94.3 97.4 98.7 99.3 99.4] limits per seed [8, 8, 8]
+s2 block_pos mean [93.9 97.  98.1 98.6 98.9 99.5 99.5 99.3 98.8] limits per seed [2, 2, 2]
+s2 block_ang mean [96.  98.3 98.9 99.  99.4 99.3 99.4 98.8 97.3] limits per seed [2, 2, 2]
+s2 pusher_pos mean [79.  80.6 81.7 84.9 87.4 92.9 95.3 97.5 98.4] limits per seed [15, 15, 15]
+s1 block_pos mean [91.7 94.5 96.5 97.5 98.4 99.2 99.4 99.3 98.4] limits per seed [2, 2, 2]
+s1 block_ang mean [94.6 97.  98.2 98.5 99.1 98.9 99.1 98.4 96.2] limits per seed [2, 2, 2]
+s1 pusher_pos mean [75.6 71.6 65.8 65.9 66.3 73.  76.1 77.  79.5] limits per seed [None, None, None]
+max abs diff vs curves.csv 4.994026284332875e-05
+t 0 S2-S4 pusher [-0.5 -5.6 -9.7 -8.6 -7.1 -4.7 -3.2 -1.3 -0.5]
+t 1 S2-S4 pusher [-2.  -6.1 -8.7 -8.5 -7.9 -4.5 -3.  -1.7 -0.9]
+t 2 S2-S4 pusher [-1.8 -5.5 -7.8 -8.4 -8.4 -5.4 -4.5 -2.5 -1. ]
+    measure size      factor   d  correct  minus_s4  diff_lo  diff_hi
+0       all   s1   block_pos   2     91.7      -3.8     -5.0     -2.5
+2       all   s1   block_pos   6     96.5      -1.9     -2.7     -1.1
+4       all   s1   block_pos  10     98.4      -0.7     -1.2     -0.1
+6       all   s1   block_pos  20     99.4       0.2     -0.2      0.5
+9       all   s2   block_pos   2     93.9      -1.6     -2.4     -0.7
+11      all   s2   block_pos   6     98.1      -0.3     -0.9      0.2
+13      all   s2   block_pos  10     98.9      -0.2     -0.6      0.2
+15      all   s2   block_pos  20     99.5       0.3     -0.1      0.6
+18      all   s3   block_pos   2     94.4      -1.1     -2.0     -0.2
+20      all   s3   block_pos   6     97.9      -0.5     -1.1      0.1
+22      all   s3   block_pos  10     99.0      -0.1     -0.6      0.3
+24      all   s3   block_pos  20     99.4       0.1     -0.2      0.4
+36      all   s1   block_ang   2     94.6      -3.5     -5.4     -1.8
+38      all   s1   block_ang   6     98.2      -1.2     -2.2     -0.2
+40      all   s1   block_ang  10     99.1      -0.3     -1.1      0.4
+42      all   s1   block_ang  20     99.1       0.6     -0.2      1.4
+45      all   s2   block_ang   2     96.0      -2.1     -3.8     -0.6
+47      all   s2   block_ang   6     98.9      -0.5     -1.3      0.2
+49      all   s2   block_ang  10     99.4       0.1     -0.4      0.6
+51      all   s2   block_ang  20     99.4       0.9      0.2      1.6
+54      all   s3   block_ang   2     97.2      -0.9     -2.0      0.2
+56      all   s3   block_ang   6     99.3      -0.0     -0.6      0.5
+58      all   s3   block_ang  10     99.3      -0.0     -0.5      0.5
+60      all   s3   block_ang  20     99.1       0.6      0.0      1.1
+72      all   s1  pusher_pos   2     75.6      -4.8     -6.4     -3.2
+74      all   s1  pusher_pos   6     65.8     -24.7    -26.8    -22.6
+76      all   s1  pusher_pos  10     66.3     -28.9    -31.2    -26.7
+78      all   s1  pusher_pos  20     76.1     -22.7    -24.4    -21.0
+81      all   s2  pusher_pos   2     79.0      -1.4     -3.0      0.2
+83      all   s2  pusher_pos   6     81.7      -8.7    -10.2     -7.2
+85      all   s2  pusher_pos  10     87.4      -7.8     -9.1     -6.6
+87      all   s2  pusher_pos  20     95.3      -3.5     -4.6     -2.6
+90      all   s3  pusher_pos   2     80.3      -0.2     -1.7      1.4
+92      all   s3  pusher_pos   6     88.4      -2.1     -3.2     -0.9
+94      all   s3  pusher_pos  10     94.3      -1.0     -1.8     -0.2
+96      all   s3  pusher_pos  20     98.7      -0.2     -0.6      0.4
+108    same   s1   block_pos   2     96.9      -2.1     -3.0     -1.1
+110    same   s1   block_pos   6     98.6      -1.2     -2.0     -0.5
+112    same   s1   block_pos  10     99.6      -0.3     -0.6      0.0
+114    same   s1   block_pos  20     99.9      -0.0     -0.2      0.2
+117    same   s2   block_pos   2     98.2      -0.8     -1.7     -0.0
+119    same   s2   block_pos   6     99.6      -0.2     -0.6      0.2
+121    same   s2   block_pos  10     99.9      -0.0     -0.2      0.2
+123    same   s2   block_pos  20    100.0       0.0     -0.0      0.2
+126    same   s3   block_pos   2     98.5      -0.5     -1.2      0.2
+128    same   s3   block_pos   6     99.7      -0.0     -0.4      0.3
+130    same   s3   block_pos  10     99.9       0.0     -0.1      0.2
+132    same   s3   block_pos  20    100.0       0.0      0.0      0.2
+144    same   s1   block_ang   2     96.6      -2.7     -5.0     -0.9
+146    same   s1   block_ang   6     99.1      -0.8     -1.9      0.0
+148    same   s1   block_ang  10     99.7       0.1     -0.6      0.8
+150    same   s1   block_ang  20    100.0       0.0      0.0      0.0
+153    same   s2   block_ang   2     98.0      -1.4     -2.8     -0.1
+155    same   s2   block_ang   6     99.4      -0.5     -1.3      0.1
+157    same   s2   block_ang  10     99.9       0.3      0.0      0.9
+159    same   s2   block_ang  20     99.9      -0.1     -0.4      0.0
+162    same   s3   block_ang   2     99.0      -0.4     -1.5      0.8
+164    same   s3   block_ang   6     99.9       0.0     -0.3      0.2
+166    same   s3   block_ang  10     99.7       0.1     -0.6      0.6
+168    same   s3   block_ang  20    100.0       0.0      0.0      0.0
+180    same   s1  pusher_pos   2     79.2      -7.1     -9.1     -5.0
+182    same   s1  pusher_pos   6     67.6     -27.7    -30.2    -25.1
+184    same   s1  pusher_pos  10     68.4     -30.0    -33.1    -27.0
+186    same   s1  pusher_pos  20     83.4     -16.4    -18.3    -14.5
+189    same   s2  pusher_pos   2     83.8      -2.4     -4.5     -0.3
+191    same   s2  pusher_pos   6     85.9      -9.3    -11.5     -7.2
+193    same   s2  pusher_pos  10     92.2      -6.2     -7.9     -4.7
+195    same   s2  pusher_pos  20     98.7      -1.1     -1.7     -0.5
+198    same   s3  pusher_pos   2     85.4      -0.8     -2.5      0.8
+200    same   s3  pusher_pos   6     93.3      -1.9     -3.2     -0.7
+202    same   s3  pusher_pos  10     98.0      -0.5     -1.4      0.4
+204    same   s3  pusher_pos  20     99.8       0.1     -0.1      0.2
+== audit2.py
+18
+             dpos  dang  vel  maxdiff  npix
+min  0.000000e+00   0.0  0.0     11.0   2.0
+50%  0.000000e+00   0.0  0.0     65.0   3.0
+max  2.842171e-14   0.0  0.0    140.0   6.0
+same pics: max velocity 0.0
+pusher_pos 6 s3 -2.1 [-3.2 -0.9]
+pusher_pos 6 s2 -8.7 [-10.2  -7.2]
+pusher_pos 6 s1 -24.7 [-26.8 -22.6]
+pusher_pos 20 s3 -0.1 [-0.6  0.4]
+pusher_pos 20 s2 -3.5 [-4.6 -2.6]
+pusher_pos 20 s1 -22.7 [-24.4 -21.1]
+block_pos 2 s3 -1.1 [-2.  -0.1]
+block_pos 2 s2 -1.6 [-2.4 -0.7]
+block_pos 2 s1 -3.8 [-5.1 -2.5]
+block_ang 2 s3 -0.9 [-2.   0.2]
+block_ang 2 s2 -2.1 [-3.8 -0.6]
+block_ang 2 s1 -3.5 [-5.5 -1.8]
+dataset goal picture s4 block_pos [87.2 95.8 98.  98.8 99.1 99.4 99.3 99.  98.3] limit 4
+dataset goal picture s4 block_ang [94.9 98.7 99.1 99.5 99.4 99.3 98.8 97.2 94.9] limit 2
+dataset goal picture s4 pusher_pos [64.9 78.7 85.5 88.9 91.2 95.2 97.  98.2 98.4] limit 10
+dataset goal picture s3 block_pos [84.2 94.7 97.5 98.5 98.9 99.3 99.5 99.2 98.7] limit 4
+dataset goal picture s3 block_ang [93.  98.1 99.  99.3 99.1 99.4 99.1 98.5 96.4] limit 2
+dataset goal picture s3 pusher_pos [63.2 75.5 82.9 87.4 90.3 94.7 96.6 97.8 98.2] limit 10
+dataset goal picture s2 block_pos [81.7 93.4 96.9 98.2 98.8 99.4 99.6 99.4 99. ] limit 4
+dataset goal picture s2 block_ang [88.  97.  98.  98.3 98.8 99.3 99.4 99.1 97.4] limit 4
+dataset goal picture s2 pusher_pos [59.1 68.9 74.9 79.7 82.7 88.9 92.  95.  96.5] limit 20
+dataset goal picture s1 block_pos [73.7 87.1 93.7 96.6 97.9 99.  99.5 99.5 98.7] limit 6
+dataset goal picture s1 block_ang [80.5 92.3 96.7 98.2 98.9 98.8 99.2 98.5 96.4] limit 4
+dataset goal picture s1 pusher_pos [51.8 54.6 57.2 59.7 61.5 66.9 69.1 71.9 73.7] limit None
